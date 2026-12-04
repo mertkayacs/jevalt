@@ -1,3 +1,7 @@
+---
+description: JevAlt reasoning modes add optional short traces, with fitted confidence thresholds that decide when automatic second-pass reasoning runs.
+---
+
 # Reasoning modes
 
 Jev answers in one pass. That is fast, and TypeSafe's own notes say where it hurts: counting, date comparisons, negated questions, and anything that needs two or three steps. JevAlt keeps the one-pass answer and adds an optional short trace in front of it.

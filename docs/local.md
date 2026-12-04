@@ -1,3 +1,7 @@
+---
+description: Install and run JevAlt GGUF models on a local CPU, configure memory use, call the Jev-compatible server and secure exposed endpoints.
+---
+
 # Run it locally
 
 The Q4_K_M builds run on a CPU and fit in 4 GB of RAM: each released model peaked at 3.03 to 3.04 GB with a 4k context in a fresh process. Nothing leaves your machine.

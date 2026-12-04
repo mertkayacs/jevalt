@@ -1,3 +1,7 @@
+---
+description: JevAlt provides open decision models for Choice, Score and Noul questions in English, Turkish and German on local CPU servers.
+---
+
 # JevAlt
 
 JevAlt is a family of open decision models that speak TypeSafe's Jev API. Give it a state and typed questions; it returns a calibrated probability for every option. The Q4_K_M builds run on a CPU in about 3 GB of RAM.

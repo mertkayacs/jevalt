@@ -1,3 +1,7 @@
+---
+description: How JevAlt was trained, calibrated, evaluated and packaged, with dataset sources, benchmark results, memory measurements and release methods.
+---
+
 # How it was built
 
 A technical walk-through for engineers who want the method behind JevAlt. Every number comes from a named source file; the evaluation files are public in [jevalt-bench](https://huggingface.co/datasets/mertkayacs/jevalt-bench/tree/main/results).

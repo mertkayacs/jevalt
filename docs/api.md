@@ -1,3 +1,7 @@
+---
+description: JevAlt's Jev-compatible API accepts Choice, Score and Noul questions and supports reasoning, abstention and conformal coverage sets.
+---
+
 # API
 
 JevAlt speaks TypeSafe's `POST /v1/systemone`. A request that works with Jev works here without changes. A few optional fields add what Jev does not have.

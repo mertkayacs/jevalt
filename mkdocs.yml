@@ -10,6 +10,7 @@ edit_uri: edit/main/docs/
 copyright: Apache-2.0. Built by Mert Kaya.
 theme:
   name: material
+  custom_dir: overrides
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default

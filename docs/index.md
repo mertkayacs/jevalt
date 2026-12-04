@@ -50,7 +50,7 @@ We sent Deem-4B 130 requests in English with known answers on 4 October 2026. De
 | Missing facts | 10 situations without the deciding fact, plus the same 10 with it | answered `unknown` in 10 of 10; 10 of 10 correct with the fact |
 | Casual messages | 20 casual messages written in English, with typos and slang | 20 of 20 routed to the right team |
 
-<details>
+<details markdown="1">
 <summary><b>Turkish and German</b></summary>
 
 ### Turkish

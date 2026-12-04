@@ -4,7 +4,7 @@ JevAlt is a family of open decision models that speak TypeSafe's Jev API. Give i
 
 **Open decision models that run on a laptop CPU, built by senior AI engineer Mert Kaya.** The Q4_K_M builds run in about **3 GB of RAM**. On held-out English decisions, **Deem-4B answers 94.7% correctly against Kev-4B's 84.7%** ([measured results](https://huggingface.co/datasets/mertkayacs/jevalt-bench/tree/main/results/comparison)).
 
-<a href="https://huggingface.co/datasets/mertkayacs/emberwick-videos/resolve/main/cuts/emberwick-en.mp4"><img src="assets/emberwick-barn-fire-en.webp" width="560" alt="Emberwick: villagers respond to a barn fire, with decisions from the JevAlt models"></a>
+<a href="https://huggingface.co/datasets/mertkayacs/emberwick-videos/resolve/main/cuts/emberwick-en.mp4"><img src="assets/emberwick-barn-fire-en.webp" width="1280" height="720" style="width: 560px" alt="Emberwick: villagers respond to a barn fire, with decisions from the JevAlt models"></a>
 
 *In [Emberwick](https://emberwick.mertkayacs.com), a village game in the browser, Deem-4B, Karar-4B and Wähler-4B decide what the villagers do. Watch the game in [English](https://huggingface.co/datasets/mertkayacs/emberwick-videos/resolve/main/cuts/emberwick-en.mp4), [Türkçe](https://huggingface.co/datasets/mertkayacs/emberwick-videos/resolve/main/cuts/emberwick-tr.mp4) or [Deutsch](https://huggingface.co/datasets/mertkayacs/emberwick-videos/resolve/main/cuts/emberwick-de.mp4), or [play it](https://emberwick.mertkayacs.com).*
 
@@ -16,7 +16,7 @@ JevAlt is a family of open decision models that speak TypeSafe's Jev API. Give i
 
 Each model has a GGUF build next to it (`-GGUF`). The `jevalt` server runs it on a CPU and answers the Jev API; it reads the model's next-token probabilities at each decision, which plain chat servers do not expose.
 
-<a href="https://huggingface.co/datasets/mertkayacs/emberwick-videos/resolve/main/problems/jevalt-problems-en-1080p.mp4"><img src="https://raw.githubusercontent.com/mertkayacs/jevalt/media/problems-poster-en.jpg" width="560" alt="Watch the 103-second film: five problems of small decision models and how JevAlt handles each"></a>
+<a href="https://huggingface.co/datasets/mertkayacs/emberwick-videos/resolve/main/problems/jevalt-problems-en-1080p.mp4"><img src="https://raw.githubusercontent.com/mertkayacs/jevalt/media/problems-poster-en.jpg" width="1280" height="720" style="width: 560px" alt="Watch the 103-second film: five problems of small decision models and how JevAlt handles each"></a>
 
 *The 103-second film, sound on: five problems of small decision models and how JevAlt handles each. Also in [Türkçe](https://huggingface.co/datasets/mertkayacs/emberwick-videos/resolve/main/problems/jevalt-problems-tr-1080p.mp4) and [Deutsch](https://huggingface.co/datasets/mertkayacs/emberwick-videos/resolve/main/problems/jevalt-problems-de-1080p.mp4).*
 
@@ -30,9 +30,9 @@ Your code acts on the numbers. A 0.97 can go straight through; a 0.55 can go to 
 
 ## What JevAlt adds
 
-![What Jev 1.13 lacks and JevAlt has: thinking when unsure, coverage sets, models made for Turkish and German, open weights](assets/charts/jev.png)
+![What Jev 1.13 lacks and JevAlt has: thinking when unsure, coverage sets, models made for Turkish and German, open weights](assets/charts/jev.png){ width="3840" height="3000" }
 
-![Hidden instructions, long irrelevant text, long policies and negated questions: JevAlt against Kev-4B and Laya](assets/charts/fixes.png)
+![Hidden instructions, long irrelevant text, long policies and negated questions: JevAlt against Kev-4B and Laya](assets/charts/fixes.png){ width="3840" height="3000" }
 
 Turn the extras on per request with `reasoning: "auto"`, `abstain: true` and `coverage: 0.9`. The Jev 1.13 rows come from [TypeSafe's notes](https://docs.typesafe.ai/model-jaggedness/jev-1.13) and an [independent audit](https://github.com/jujumilk3/jev-calibration-audit/blob/main/FINDINGS.md). The measured numbers behind each row are on the model cards and in the [JevOss](https://github.com/mertkayacs/jevoss) reports.
 
@@ -90,6 +90,6 @@ Then send any Jev request to `http://127.0.0.1:8000/v1/systemone`. The [API page
 
 If JevAlt saves you time, a star on [GitHub](https://github.com/mertkayacs/jevalt) helps others find it.
 
-<a href="https://eschatialabs.com"><img src="assets/eschatia-labs.png" width="160" alt="Eschatia Labs"></a>
+<a href="https://eschatialabs.com"><img src="assets/eschatia-labs.png" width="600" height="600" style="width: 160px" alt="Eschatia Labs"></a>
 
 [An Eschatia Labs project](https://eschatialabs.com). [Built by Mert Kaya](https://mertkayacs.com).

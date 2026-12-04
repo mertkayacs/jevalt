@@ -1,6 +1,9 @@
 site_name: JevAlt
 site_description: Open decision models with the Jev API. Calibrated Choice, Score and Noul answers, optional reasoning, English, Turkish and German, 4 GB RAM.
 site_url: https://mertkayacs.github.io/jevalt/
+exclude_docs: |
+  assets/readme/CREDITS.md
+  brand/README.md
 repo_url: https://github.com/mertkayacs/jevalt
 repo_name: mertkayacs/jevalt
 edit_uri: edit/main/docs/

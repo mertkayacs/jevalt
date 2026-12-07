@@ -39,6 +39,10 @@
 
 JevAlt is a set of three open-weights 4B decision models: Deem-4B for English, Karar-4B for Turkish and Wähler-4B for German. Give a model a situation and your options, and it returns a calibrated probability for each option through TypeSafe's Jev API (`POST /v1/systemone`), for tasks such as routing support tickets or checking a written policy. The Q4_K_M GGUF builds run on a CPU in about 3 GB of RAM. This repo has the `jevalt` server and command line, the training and export code, and links to the weights, the training data and every recorded decision.
 
+<p align="center">
+  <a href="https://github.com/mertkayacs/jevalt/graphs/contributors"><img src="https://contrib.rocks/image?repo=mertkayacs/jevalt" alt="Avatars of the people who contributed to JevAlt"></a>
+</p>
+
 ---
 
 ## Why JevAlt

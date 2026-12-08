@@ -15,6 +15,7 @@
 <p align="center">
   <a href="https://github.com/mertkayacs/jevalt/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/mertkayacs/jevalt?style=flat-square&logo=github&label=release&color=9A3B2E"></a>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3b82f6?style=flat-square"></a>
+  <a href="https://github.com/mertkayacs/jevalt/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/mertkayacs/jevalt/ci.yml?branch=main&style=flat-square&label=CI"></a>
   <img alt="Python and llama.cpp" src="https://img.shields.io/badge/Python%20%2B%20llama.cpp-3776AB?style=flat-square&logo=python&logoColor=white">
   <a href="https://huggingface.co/mertkayacs/Deem-4B-GGUF"><img alt="Peak RAM of 3.0 GB for the Q4_K_M build on a CPU" src="https://img.shields.io/badge/peak%20RAM-3.0%20GB-1B1A17?style=flat-square"></a>
   <a href="https://github.com/mertkayacs/jevalt"><img alt="GitHub stars" src="https://img.shields.io/github/stars/mertkayacs/jevalt?style=flat-square&logo=github&color=8A6D3B"></a>
@@ -287,10 +288,14 @@ mkdocs build --strict
 
 Issues and pull requests are welcome. For an unexpected answer, use the Model result question issue form. Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 
+New here? Pick an issue labelled [good first issue](https://github.com/mertkayacs/jevalt/labels/good%20first%20issue) or [help wanted](https://github.com/mertkayacs/jevalt/labels/help%20wanted) and read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+
 If JevAlt is useful to you, a ⭐ helps other people find it.
 
 ## License
 
 Code and weights: [Apache-2.0](LICENSE). JevAlt starts from Intern-Decision-4B, released under Apache-2.0, and its API follows TypeSafe's public `/v1/systemone` specification. JevAlt is an independent project with no affiliation to TypeSafe AI; Jev is a TypeSafe AI model. Photos behind the screenshots are credited in [docs/assets/readme/CREDITS.md](docs/assets/readme/CREDITS.md). JevAlt is an [Eschatia Labs](https://eschatialabs.com/?utm_source=github&utm_medium=readme&utm_campaign=jevalt-repo&utm_content=lab-link) project by [Mert Kaya](https://mertkayacs.com/?utm_source=github&utm_medium=readme&utm_campaign=jevalt-repo&utm_content=author-link). Eschatia Labs is an independent, non-profit open-source AI research lab.
+
+**More from [Mert Kaya](https://mertkayacs.com/?utm_source=github&utm_medium=readme&utm_campaign=jevalt-repo&utm_content=more-from) and [Eschatia Labs](https://eschatialabs.com/?utm_source=github&utm_medium=readme&utm_campaign=jevalt-repo&utm_content=more-from):** [Deixis](https://github.com/EschatiaLabs/Deixis), [ReevesAgents](https://github.com/mertkayacs/reevesagents), [xdfdet](https://github.com/mertkayacs/xdfdet), [postkitty](https://github.com/mertkayacs/postkitty), [Ultra Mod](https://github.com/mertkayacs/ultramod).
 
 [![views](https://hits.sh/github.com/mertkayacs/jevalt.svg?view=today-total&style=flat-square&label=views&color=9A3B2E&labelColor=1B1A17)](https://jevalt.mertkayacs.com/?utm_source=github&utm_medium=readme&utm_campaign=jevalt-repo&utm_content=views-badge)

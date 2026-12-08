@@ -1,0 +1,20 @@
+name: Question
+description: Ask how to do something.
+labels: ["question", "triage"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: What you tried
+      description: Commands, settings or docs you already looked at.
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit

@@ -1,6 +1,7 @@
 name: Model result question
 description: Ask about an unexpected decision, probability or unknown answer.
 title: "[Model result]: "
+labels: ["question", "triage"]
 body:
   - type: markdown
     attributes:

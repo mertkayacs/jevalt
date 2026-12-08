@@ -7,7 +7,7 @@ authors:
   - family-names: Kaya
     given-names: Mert
     orcid: "https://orcid.org/0009-0006-7018-3027"
-version: 0.1.0  # x-release-please-version
+version: 0.1.0 # x-release-please-version
 date-released: 2026-10-01
 license: Apache-2.0
 repository-code: "https://github.com/mertkayacs/jevalt"

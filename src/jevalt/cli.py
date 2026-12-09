@@ -12,28 +12,54 @@ DEFAULT_FILE = "Deem-4B-Q4_K_M.gguf"
 
 
 def load_engine(args):
-    from huggingface_hub import hf_hub_download
-
     from .engine import DecisionEngine
 
-    calibration = {}
+    # --model has no argparse default, so "not given" can be told from "given".
+    repo = args.model or DEFAULT_REPO
+    local_file = args.backend == "gguf" and os.path.exists(args.file)
     if args.backend == "gguf":
         from .backends.llamacpp import LlamaCppBackend
 
-        path = args.file if os.path.exists(args.file) else hf_hub_download(args.model, args.file)
+        if local_file:
+            path = args.file
+        else:
+            from huggingface_hub import hf_hub_download
+
+            path = hf_hub_download(repo, args.file)
         backend = LlamaCppBackend(path, n_ctx=args.ctx, n_threads=args.threads, mmap=True if args.mmap else False, repack=not args.no_repack)
-        repo = args.model
     else:
         from .backends.hf import HFBackend
 
-        backend = HFBackend(args.model, device=args.device)
-        repo = args.model
-    try:
-        with open(hf_hub_download(repo, "calibration.json")) as fh:
-            calibration = json.load(fh)
-    except Exception:  # noqa: BLE001, a checkpoint without calibration still works (T=1)
-        print("no calibration.json found; probabilities are uncalibrated", file=sys.stderr)
-    name = repo.split("/")[-1].removesuffix("-GGUF")
+        backend = HFBackend(repo, device=args.device)
+    calibration = {}
+    if args.calibration:
+        try:
+            with open(args.calibration) as fh:
+                calibration = json.load(fh)
+        except (OSError, ValueError) as exc:
+            raise SystemExit(f"jevalt: cannot read calibration file {args.calibration}: {exc}") from None
+        if not isinstance(calibration, dict):
+            raise SystemExit(f"jevalt: calibration file {args.calibration} must hold a JSON object")
+    elif local_file and args.model is None:
+        # A local file says nothing about which repo it came from, so the default
+        # repo's temperatures would be another model's.
+        print(
+            f"local file {args.file} with no --calibration or --model; probabilities are uncalibrated. "
+            "Pass --calibration PATH, or --model REPO to use that repo's calibration.json.",
+            file=sys.stderr,
+        )
+    else:
+        try:
+            from huggingface_hub import hf_hub_download
+
+            with open(hf_hub_download(repo, "calibration.json")) as fh:
+                calibration = json.load(fh)
+        except Exception:  # noqa: BLE001, a checkpoint without calibration still works (T=1)
+            print("no calibration.json found; probabilities are uncalibrated", file=sys.stderr)
+    if local_file and args.model is None:
+        name = os.path.basename(args.file).removesuffix(".gguf")
+    else:
+        name = repo.split("/")[-1].removesuffix("-GGUF")
     return DecisionEngine(backend, model=name, calibration=calibration)
 
 
@@ -43,8 +69,9 @@ def main(argv=None):
     for name in ("serve", "ask"):
         s = sub.add_parser(name)
         s.add_argument("--backend", choices=["gguf", "hf"], default="gguf")
-        s.add_argument("--model", default=DEFAULT_REPO, help="Hub repo (GGUF repo for --backend gguf)")
+        s.add_argument("--model", default=None, help=f"Hub repo (GGUF repo for --backend gguf); default {DEFAULT_REPO}")
         s.add_argument("--file", default=DEFAULT_FILE, help="GGUF file name in the repo, or a local path")
+        s.add_argument("--calibration", default=None, metavar="PATH", help="local calibration.json to use instead of the repo's")
         s.add_argument("--ctx", type=int, default=8192)
         s.add_argument("--threads", type=int, default=None)
         s.add_argument("--device", default=None)

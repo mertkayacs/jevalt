@@ -1,0 +1,147 @@
+"""`load_engine` picks the calibration that belongs to the model it loads."""
+
+import json
+import sys
+import types
+
+import pytest
+
+from jevalt import cli
+
+DEEM = {"temperatures": {"choice": {"en": 1.7}}}
+KARAR = {"temperatures": {"choice": {"tr": 0.8}}}
+
+
+class FakeBackend:
+    def __init__(self, path, **kwargs):
+        self.path = path
+
+
+@pytest.fixture
+def hub(monkeypatch, tmp_path):
+    """Fake `huggingface_hub` and llama.cpp backend; records every download."""
+    calls = []
+    repos = {"mertkayacs/Deem-4B-GGUF": DEEM, "mertkayacs/Karar-4B-GGUF": KARAR}
+
+    def hf_hub_download(repo, filename):
+        calls.append((repo, filename))
+        target = tmp_path / "hub" / repo.replace("/", "--") / filename
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if filename == "calibration.json":
+            if repo not in repos:
+                raise FileNotFoundError(filename)
+            target.write_text(json.dumps(repos[repo]))
+        else:
+            target.write_bytes(b"GGUF")
+        return str(target)
+
+    fake_hub = types.ModuleType("huggingface_hub")
+    fake_hub.hf_hub_download = hf_hub_download
+    monkeypatch.setitem(sys.modules, "huggingface_hub", fake_hub)
+    fake_backend = types.ModuleType("jevalt.backends.llamacpp")
+    fake_backend.LlamaCppBackend = FakeBackend
+    monkeypatch.setitem(sys.modules, "jevalt.backends.llamacpp", fake_backend)
+    return calls
+
+
+@pytest.fixture
+def local_gguf(tmp_path):
+    path = tmp_path / "Karar-4B-Q4_K_M.gguf"
+    path.write_bytes(b"GGUF")
+    return str(path)
+
+
+def engine(*argv):
+    parser_args = ["ask", *argv, "{}"]
+    captured = {}
+
+    def fake_predict(self, request):
+        captured["engine"] = self
+        return {}
+
+    from jevalt.engine import DecisionEngine
+
+    original = DecisionEngine.predict
+    DecisionEngine.predict = fake_predict
+    try:
+        cli.main(parser_args)
+    finally:
+        DecisionEngine.predict = original
+    return captured["engine"]
+
+
+def test_local_file_without_model_runs_uncalibrated_and_says_so(hub, local_gguf, capsys):
+    loaded = engine("--file", local_gguf)
+
+    assert loaded.calibration == {}
+    assert loaded.backend.path == local_gguf
+    assert loaded.model == "Karar-4B-Q4_K_M"
+    assert hub == []
+    err = capsys.readouterr().err
+    assert "uncalibrated" in err and "--calibration" in err and "--model" in err
+
+
+def test_local_file_with_calibration_option_uses_that_file(hub, local_gguf, tmp_path, capsys):
+    calibration = tmp_path / "karar-calibration.json"
+    calibration.write_text(json.dumps(KARAR))
+
+    loaded = engine("--file", local_gguf, "--calibration", str(calibration))
+
+    assert loaded.calibration == KARAR
+    assert hub == []
+    assert "uncalibrated" not in capsys.readouterr().err
+
+
+def test_local_file_with_explicit_model_uses_that_repos_calibration(hub, local_gguf, capsys):
+    loaded = engine("--file", local_gguf, "--model", "mertkayacs/Karar-4B-GGUF")
+
+    assert loaded.calibration == KARAR
+    assert loaded.model == "Karar-4B"
+    assert hub == [("mertkayacs/Karar-4B-GGUF", "calibration.json")]
+    assert "uncalibrated" not in capsys.readouterr().err
+
+
+def test_explicit_default_model_with_a_local_file_still_downloads_its_calibration(hub, local_gguf):
+    loaded = engine("--file", local_gguf, "--model", cli.DEFAULT_REPO)
+
+    assert loaded.calibration == DEEM
+    assert hub == [(cli.DEFAULT_REPO, "calibration.json")]
+
+
+def test_hub_download_without_options_behaves_as_before(hub, capsys):
+    loaded = engine()
+
+    assert hub == [(cli.DEFAULT_REPO, cli.DEFAULT_FILE), (cli.DEFAULT_REPO, "calibration.json")]
+    assert loaded.calibration == DEEM
+    assert loaded.model == "Deem-4B"
+    assert "uncalibrated" not in capsys.readouterr().err
+
+
+def test_hub_repo_without_calibration_still_loads(hub, capsys):
+    loaded = engine("--model", "someone/Other-GGUF", "--file", "other.gguf")
+
+    assert loaded.calibration == {}
+    assert loaded.model == "Other"
+    assert "no calibration.json found" in capsys.readouterr().err
+
+
+def test_calibration_option_overrides_the_hub_calibration(hub, tmp_path):
+    calibration = tmp_path / "mine.json"
+    calibration.write_text(json.dumps(KARAR))
+
+    loaded = engine("--calibration", str(calibration))
+
+    assert loaded.calibration == KARAR
+    assert hub == [(cli.DEFAULT_REPO, cli.DEFAULT_FILE)]
+
+
+@pytest.mark.parametrize("content", [None, "{ not json", "[1, 2]"])
+def test_unreadable_calibration_file_stops_with_a_plain_message(hub, local_gguf, tmp_path, content):
+    calibration = tmp_path / "bad.json"
+    if content is not None:
+        calibration.write_text(content)
+
+    with pytest.raises(SystemExit) as stop:
+        engine("--file", local_gguf, "--calibration", str(calibration))
+
+    assert "calibration file" in str(stop.value) and str(calibration) in str(stop.value)

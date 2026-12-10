@@ -23,6 +23,13 @@ def test_validation_error_is_422():
     assert client().post("/v1/systemone", json=bad).status_code == 422
 
 
+def test_non_boolean_abstain_is_422():
+    for value in ("false", 1):
+        r = client().post("/v1/systemone", json={**REQUEST, "abstain": value})
+        assert r.status_code == 422 and "abstain" in r.text
+    assert client().post("/v1/systemone", json={**REQUEST, "abstain": False}).status_code == 200
+
+
 def test_bearer_key_enforced():
     c = client(api_key="s3cret")
     assert c.post("/v1/systemone", json=REQUEST).status_code == 401

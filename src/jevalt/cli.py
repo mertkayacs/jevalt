@@ -63,6 +63,37 @@ def load_engine(args):
     return DecisionEngine(backend, model=name, calibration=calibration)
 
 
+def read_request(arg: str) -> dict:
+    """The `ask` request as a dict: `-` is stdin, an existing path is read, anything else is the JSON itself.
+
+    Exits with one line and code 2 when the request cannot be read or is not a JSON object."""
+
+    def stop(message: str):
+        print(f"jevalt: {message}", file=sys.stderr)
+        raise SystemExit(2)
+
+    if arg == "-":
+        source, raw = "stdin", sys.stdin.read()
+    elif os.path.exists(arg):
+        source = arg
+        try:
+            with open(arg, encoding="utf-8") as fh:
+                raw = fh.read()
+        except (OSError, UnicodeDecodeError) as exc:
+            stop(f"cannot read request file {arg}: {exc}")
+    elif arg.lstrip()[:1] in ("{", "["):
+        source, raw = "the request argument", arg
+    else:
+        stop(f"request file not found: {arg} (pass a path, the JSON itself, or - for stdin)")
+    try:
+        request = json.loads(raw)
+    except ValueError as exc:
+        stop(f"invalid JSON in {source}: {exc}")
+    if not isinstance(request, dict):
+        stop(f"the request in {source} must be a JSON object, got {type(request).__name__}")
+    return request
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="jevalt", description="Local decision models with the Jev contract.")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -83,6 +114,8 @@ def main(argv=None):
         else:
             s.add_argument("request", help="JSON request, a path to one, or - for stdin")
     args = parser.parse_args(argv)
+    # Read the request first: loading the model can mean a 2.7 GB download.
+    request = read_request(args.request) if args.cmd == "ask" else None
     engine = load_engine(args)
     if args.cmd == "serve":
         import uvicorn
@@ -91,14 +124,7 @@ def main(argv=None):
 
         uvicorn.run(create_app(engine), host=args.host, port=args.port)
     else:
-        if args.request == "-":
-            raw = sys.stdin.read()
-        elif os.path.exists(args.request):
-            with open(args.request) as fh:
-                raw = fh.read()
-        else:
-            raw = args.request
-        print(json.dumps(engine.predict(json.loads(raw)), ensure_ascii=False, indent=2))
+        print(json.dumps(engine.predict(request), ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

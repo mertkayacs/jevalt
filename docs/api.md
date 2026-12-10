@@ -52,7 +52,7 @@ All optional. Leave them out and the response has exactly Jev's shape.
 |---|---|---|
 | `reasoning` | `"off"` (default), `"on"`, `"auto"` | `on`: the model writes a short reasoning trace, then decides. `auto`: it decides first and thinks again only for answers below a confidence threshold. Answers that used a trace carry it in `reasoning`. |
 | `abstain` | `true` | Adds an `unknown` option to every Choice and Score. Its probability comes back as `unknown`. Must be a JSON boolean: a string such as `"false"` or a number is rejected with 422. |
-| `coverage` | `0.8`, `0.9`, `0.95` | Adds `set`: the smallest group of options that contains the right answer with at least this probability, from conformal thresholds fitted on held-out data. If the requested level has no fitted threshold, the smallest fitted level at or above it is used. The level used is returned as `coverage` in the answer. If no fitted level is at or above the request, no set is returned and `coverage` is null. |
+| `coverage` | `0.8`, `0.9`, `0.95` | Adds `set`: the smallest group of options that contains the right answer with at least this probability, from conformal thresholds fitted on held-out data. If the requested level has no fitted threshold, the smallest fitted level at or above it is used. The level used is returned as `coverage` in the answer. If no fitted level is at or above the request, no set is returned and `coverage` is null. The value must be a number from 0 to 1: anything else is rejected with 422. |
 | `language` | `"en"`, `"tr"`, `"de"` | Language for the `unknown` wording and the reasoning trace. Detected from the state when missing. |
 
 ## Response

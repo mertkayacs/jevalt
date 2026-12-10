@@ -19,6 +19,16 @@ from .format import Compiled, UNKNOWN, compile_request, confidence, render
 REASONING_MODES = {"off", "on", "auto"}
 
 
+def requested_coverage(request: Mapping[str, Any]) -> float | None:
+    """The request's conformal coverage as a float, or None when it is not set."""
+    coverage = request.get("coverage")
+    if coverage is None:
+        return None
+    if isinstance(coverage, bool) or not isinstance(coverage, (int, float)) or not 0.0 <= coverage <= 1.0:
+        raise ValueError(f"coverage must be a number from 0 to 1, got {coverage!r}")
+    return float(coverage)
+
+
 class Backend(Protocol):
     name: str
 
@@ -81,7 +91,7 @@ class DecisionEngine:
         return float(self.calibration.get("auto_threshold", {}).get(kind, 0.6))
 
     def _score(self, request: Mapping[str, Any], compiled: Compiled, lang: str) -> dict[str, dict[str, Any]]:
-        coverage = request.get("coverage")
+        coverage = requested_coverage(request)
         text = render(compiled)
         logits = self.backend.field_logits(text, compiled)
         answers: dict[str, dict[str, Any]] = {}
@@ -107,7 +117,7 @@ class DecisionEngine:
                 if UNKNOWN in table:
                     answer["unknown"] = table[UNKNOWN]
                 if coverage:
-                    result = self.conformal_set(field.kind, lang, table, float(coverage))
+                    result = self.conformal_set(field.kind, lang, table, coverage)
                     if result is not None:
                         answer["set"], answer["coverage"] = result
                     else:
@@ -133,6 +143,7 @@ class DecisionEngine:
         abstain = request.get("abstain", False)
         if not isinstance(abstain, bool):
             raise ValueError(f"abstain must be true or false, got {abstain!r}")  # noqa: TRY004 - the server maps ValueError to 422
+        requested_coverage(request)  # reject a bad value before the model runs
         state_text = request["state"] if isinstance(request.get("state"), str) else str(request.get("state"))
         lang = request.get("language") or detect_language(state_text + " " + str(request.get("questions")))
         compiled = compile_request(request, abstain=abstain, language=lang)

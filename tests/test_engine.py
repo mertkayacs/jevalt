@@ -105,6 +105,24 @@ def test_conformal_set_uses_fitted_threshold():
     assert "set" not in DecisionEngine(StubBackend(), model="m").predict({**REQUEST, "coverage": 0.9})["answers"]["team"]
 
 
+@pytest.mark.parametrize("value", ["bad", "0.9", -0.1, 1.1, float("nan"), True, [0.9]])
+def test_invalid_coverage_rejected_before_scoring(value):
+    class NoModel(StubBackend):
+        def field_logits(self, text, compiled):
+            raise AssertionError("the model must not run for an invalid request")
+
+    with pytest.raises(ValueError, match="coverage"):
+        DecisionEngine(NoModel(), model="m").predict({**REQUEST, "coverage": value})
+
+
+def test_unfitted_coverage_still_rounds_up():
+    cal = {"conformal": {"choice": {"0.8": 0.5, "0.9": 0.9}}}
+    engine = DecisionEngine(StubBackend(), model="m", calibration=cal)
+    assert engine.predict({**REQUEST, "coverage": 0.85})["answers"]["team"]["coverage"] == 0.9
+    assert engine.predict({**REQUEST, "coverage": 1})["answers"]["team"]["coverage"] is None
+    assert "coverage" not in engine.predict({**REQUEST, "coverage": None})["answers"]["team"]
+
+
 def test_named_score_levels_count_by_position():
     named = {**REQUEST, "questions": {"stage": {"type": "score", "instructions": "How far?", "criteria": {"niedrig": "low", "mittel": "mid", "hoch": "high"}}}}
     anger = DecisionEngine(StubBackend(), model="m").predict(REQUEST)["answers"]["anger"]

@@ -60,6 +60,17 @@ def test_abstain_reports_unknown_and_keeps_score_on_levels():
     assert "unknown" not in out["answers"]["anger"]["legend"]
 
 
+@pytest.mark.parametrize("value", ["false", "true", 0, 1, None, []])
+def test_non_boolean_abstain_rejected(value):
+    with pytest.raises(ValueError, match="abstain"):
+        DecisionEngine(StubBackend(), model="m").predict({**REQUEST, "abstain": value})
+
+
+def test_abstain_false_adds_no_unknown():
+    out = DecisionEngine(StubBackend(), model="m").predict({**REQUEST, "abstain": False})
+    assert "unknown" not in out["answers"]["team"] and "unknown" not in out["answers"]["anger"]
+
+
 def test_reasoning_on_rescoring_uses_trace():
     backend = StubBackend()
     out = DecisionEngine(backend, model="m").predict({**REQUEST, "reasoning": "on"})

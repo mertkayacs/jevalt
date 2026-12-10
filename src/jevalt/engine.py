@@ -130,7 +130,9 @@ class DecisionEngine:
         mode = request.get("reasoning", "off") or "off"
         if mode not in REASONING_MODES:
             raise ValueError(f"reasoning must be one of {sorted(REASONING_MODES)}")
-        abstain = bool(request.get("abstain", False))
+        abstain = request.get("abstain", False)
+        if not isinstance(abstain, bool):
+            raise ValueError(f"abstain must be true or false, got {abstain!r}")  # noqa: TRY004 - the server maps ValueError to 422
         state_text = request["state"] if isinstance(request.get("state"), str) else str(request.get("state"))
         lang = request.get("language") or detect_language(state_text + " " + str(request.get("questions")))
         compiled = compile_request(request, abstain=abstain, language=lang)

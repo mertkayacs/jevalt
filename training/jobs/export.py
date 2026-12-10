@@ -63,7 +63,8 @@ def sh(cmd):
 def usable_cpus() -> int:
     """CPUs the container may use. os.cpu_count() reports the host (64 on HF cpu-upgrade, quota 8)."""
     try:
-        quota, period = open("/sys/fs/cgroup/cpu.max").read().split()
+        with open("/sys/fs/cgroup/cpu.max") as fh:
+            quota, period = fh.read().split()
         if quota != "max":
             return max(1, int(quota) // int(period))
     except (OSError, ValueError):
@@ -78,11 +79,11 @@ with tarfile.open(hf_hub_download(args.work, "code/jev-code.tar.gz", repo_type="
     t.extractall("/tmp/code", filter="data")
 sys.path.insert(0, "/tmp/code/jevalt/src")
 
-import torch  # noqa: E402
-import transformers  # noqa: E402
+import torch
+import transformers
 
 torch.set_num_threads(CPUS)
-from transformers import AutoConfig, AutoTokenizer  # noqa: E402
+from transformers import AutoConfig, AutoTokenizer
 
 # 1. merge
 base = snapshot_download(args.base, allow_patterns=["*.json", "*.jinja", "*.safetensors", "merges.txt", "vocab.json", "*.txt"])
@@ -113,7 +114,7 @@ log("llama.cpp", tag)
 sh(f"git clone -q --depth 1 --branch {tag} https://github.com/ggml-org/llama.cpp /tmp/llama.cpp")
 sh("pip install -q -r /tmp/llama.cpp/requirements/requirements-convert_hf_to_gguf.txt 2>&1 | tail -2 || true")
 sh(f"mkdir -p /tmp/llamabin && curl -sL {bin_url} | tar xz -C /tmp/llamabin")
-quant_bin = subprocess.run("find /tmp/llamabin -name llama-quantize -type f | head -1", shell=True, capture_output=True, text=True).stdout.strip()
+quant_bin = subprocess.run("find /tmp/llamabin -name llama-quantize -type f | head -1", shell=True, capture_output=True, text=True, check=False).stdout.strip()
 sh(f"chmod +x {quant_bin}")
 name = args.gguf_repo.split("/")[-1].removesuffix("-GGUF")
 os.makedirs("/tmp/gguf", exist_ok=True)
@@ -125,9 +126,10 @@ if args.imatrix_data:
 
     with open("/tmp/imatrix.txt", "w") as fh:
         for path in args.imatrix_data:
-            for line in open(hf_hub_download(args.work, path, repo_type="dataset")):
-                row = json.loads(line)
-                fh.write(render(compile_request(row, reasoning=row.get("reasoning") or None)) + "\n")
+            with open(hf_hub_download(args.work, path, repo_type="dataset")) as rows:
+                for line in rows:
+                    row = json.loads(line)
+                    fh.write(render(compile_request(row, reasoning=row.get("reasoning") or None)) + "\n")
     imat_bin = quant_bin.replace("llama-quantize", "llama-imatrix")
     sh(f"LD_LIBRARY_PATH={os.path.dirname(quant_bin)} {imat_bin} -m {f16} -f /tmp/imatrix.txt -o /tmp/imatrix.gguf --parse-special -c 2048 -t {CPUS} > /tmp/imatrix.log 2>&1 || (tail -20 /tmp/imatrix.log; false)")
     imatrix_flag = "--imatrix /tmp/imatrix.gguf"
@@ -139,11 +141,10 @@ for q in args.quants:
     log(q, round(os.path.getsize(out) / 1e9, 3), "GB")
 
 # 3. parity on held-out requests
-from jevalt.backends.hf import HFBackend  # noqa: E402
-from jevalt.backends.llamacpp import LlamaCppBackend  # noqa: E402
-from jevalt.engine import DecisionEngine  # noqa: E402
-
-from jevalt.format import compile_request, render  # noqa: E402
+from jevalt.backends.hf import HFBackend
+from jevalt.backends.llamacpp import LlamaCppBackend
+from jevalt.engine import DecisionEngine
+from jevalt.format import compile_request, render
 
 hf_tok = AutoTokenizer.from_pretrained(merged)
 with open(hf_hub_download(args.work, args.probe, repo_type="dataset")) as fh:
@@ -185,7 +186,8 @@ for q, path in files.items():
 
 # 4. peak RSS of a fresh process at 4k context
 probe_path = "/tmp/probe.json"
-json.dump(reqs[:8], open(probe_path, "w"))
+with open(probe_path, "w") as fh:
+    json.dump(reqs[:8], fh)
 rss_script = f"""
 import json, sys
 sys.path.insert(0, "/tmp/code/jevalt/src")
@@ -198,17 +200,19 @@ for r in json.load(open("{probe_path}")):
 status = dict(line.split(":", 1) for line in open("/proc/self/status") if ":" in line)
 print(json.dumps({{"peak_rss_gb": int(status["VmHWM"].split()[0]) / 1e6, "rss_end_gb": int(status["VmRSS"].split()[0]) / 1e6}}))
 """
-open("/tmp/rss.py", "w").write(rss_script)
+with open("/tmp/rss.py", "w") as fh:
+    fh.write(rss_script)
 report["memory"] = {}
 for q, path in files.items():
     if q == "F16":
         continue
-    out = subprocess.run([sys.executable, "/tmp/rss.py", path], capture_output=True, text=True)
+    out = subprocess.run([sys.executable, "/tmp/rss.py", path], capture_output=True, text=True, check=False)
     last = out.stdout.strip().splitlines()[-1] if out.stdout.strip() else out.stderr[-500:]
     report["memory"][q] = json.loads(last) if last.startswith("{") else {"error": last}
     log("memory", q, report["memory"][q])
 
-json.dump(report, open("/tmp/gguf/export-report.json", "w"), indent=2)
+with open("/tmp/gguf/export-report.json", "w") as fh:
+    json.dump(report, fh, indent=2)
 api.create_repo(args.merged_repo, private=args.private, exist_ok=True)
 api.upload_folder(repo_id=args.merged_repo, folder_path=merged, commit_message="merged weights")
 api.create_repo(args.gguf_repo, private=args.private, exist_ok=True)

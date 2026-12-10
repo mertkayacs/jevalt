@@ -28,7 +28,6 @@ Intern-Decision-4B runs through the jevalt engine (and is checked against Intern
 inference code); Kev-4B runs through its own TypeSafe-compatible server in a separate env.
 """
 
-import json
 import os
 import subprocess
 import sys
@@ -52,10 +51,11 @@ with tarfile.open(tar) as t:
     t.extractall("/tmp/code", filter="data")
 sys.path[:0] = ["/tmp/code/jevalt/src", "/tmp/code/jevoss/src"]
 
-from jevalt.backends.hf import HFBackend  # noqa: E402
-from jevalt.engine import DecisionEngine  # noqa: E402
-from jevoss import report, suites  # noqa: E402
-from jevoss.runner import http_predictor, run  # noqa: E402
+from jevoss import report, suites
+from jevoss.runner import http_predictor, run
+
+from jevalt.backends.hf import HFBackend
+from jevalt.engine import DecisionEngine
 
 SUITES = {
     "typed-decisions": {},
@@ -113,14 +113,14 @@ except Exception as err:  # noqa: BLE001
     log("parity check failed:", repr(err))
     results.append({"suite": "parity", "model": "Intern-Decision-4B", "error": repr(err)})
 del engine, backend
-import torch  # noqa: E402
+import torch
 
 torch.cuda.empty_cache()
 
 # 2. Kev-4B through its own server (separate env: it pins torch<2.9).
 try:
     subprocess.run("uv venv -q /tmp/kev && uv pip install -q --python /tmp/kev/bin/python 'kev[serve] @ git+https://github.com/jaredpalmer/kev' flash-linear-attention", shell=True, check=True)
-    server = subprocess.Popen(["/tmp/kev/bin/python", "-m", "kev.serve", "--run", "jaredpalmer/kev-4b", "--port", "8008"], stdout=open("/tmp/kev.log", "w"), stderr=subprocess.STDOUT)
+    server = subprocess.Popen(["/tmp/kev/bin/python", "-m", "kev.serve", "--run", "jaredpalmer/kev-4b", "--port", "8008"], stdout=open("/tmp/kev.log", "w"), stderr=subprocess.STDOUT)  # noqa: SIM115, the log stays open for the server process
     for _ in range(180):
         try:
             urllib.request.urlopen("http://127.0.0.1:8008/v1/models", timeout=5)
@@ -131,7 +131,11 @@ try:
     server.terminate()
 except Exception as err:  # noqa: BLE001
     log("kev failed:", repr(err))
-    log(open("/tmp/kev.log").read()[-3000:] if os.path.exists("/tmp/kev.log") else "")
+    if os.path.exists("/tmp/kev.log"):
+        with open("/tmp/kev.log") as fh:
+            log(fh.read()[-3000:])
+    else:
+        log("")
 
 os.makedirs("/tmp/out", exist_ok=True)
 report.dump("/tmp/out/results.json", results)
@@ -140,4 +144,5 @@ with open("/tmp/out/table.md", "w") as fh:
     fh.write(report.table([r for r in results if "overall" in r]))
 api.upload_folder(repo_id=WORK, repo_type="dataset", folder_path="/tmp/out", path_in_repo=f"results/bakeoff-{STAMP}")
 log("uploaded", f"results/bakeoff-{STAMP}")
-print(open("/tmp/out/table.md").read(), flush=True)
+with open("/tmp/out/table.md") as fh:
+    print(fh.read(), flush=True)

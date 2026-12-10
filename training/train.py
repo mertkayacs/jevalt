@@ -39,9 +39,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import os
 import random
-import re
 import sys
 import tarfile
 import time
@@ -85,7 +83,7 @@ def log(*a):
 with tarfile.open(hf_hub_download(args.work, "code/jev-code.tar.gz", repo_type="dataset")) as t:
     t.extractall("/tmp/code", filter="data")
 sys.path.insert(0, "/tmp/code/jevalt/src")
-from jevalt.format import DECISION_TOKEN, UNKNOWN, compile_request, render  # noqa: E402
+from jevalt.format import DECISION_TOKEN, UNKNOWN, compile_request, render
 
 
 def read(paths):
@@ -97,7 +95,7 @@ def read(paths):
     return rows
 
 
-from transformers import AutoConfig, AutoTokenizer  # noqa: E402
+from transformers import AutoConfig, AutoTokenizer
 
 base_dir = snapshot_download(args.base, allow_patterns=["*.json", "*.jinja", "*.safetensors", "merges.txt", "vocab.json", "*.txt"])
 tok = AutoTokenizer.from_pretrained(base_dir)
@@ -183,7 +181,7 @@ def batches(data, shuffle=True):
 
 
 config = AutoConfig.from_pretrained(base_dir)
-import transformers  # noqa: E402
+import transformers
 
 model_cls = getattr(transformers, config.architectures[0])
 model = model_cls.from_pretrained(base_dir, dtype=torch.bfloat16).cuda()
@@ -191,7 +189,7 @@ model.config.use_cache = False
 text_model = getattr(model.model, "language_model", model.model)
 W = model.get_output_embeddings().weight  # tied to the input embeddings
 
-from peft import LoraConfig, PeftModel, get_peft_model  # noqa: E402
+from peft import LoraConfig, PeftModel, get_peft_model
 
 targets = r".*language_model.*\.(q_proj|k_proj|v_proj|o_proj|gate_proj|up_proj|down_proj|in_proj_qkv|in_proj_z|in_proj_a|in_proj_b|in_proj_qkvz|in_proj_ba|out_proj)$"
 for param in model.parameters():
@@ -326,9 +324,11 @@ else:
     model.save_pretrained(out_dir)
 tok.save_pretrained(out_dir)
 cfg_path = f"{out_dir}/adapter_config.json"
-adapter_cfg = json.load(open(cfg_path))
+with open(cfg_path) as fh:
+    adapter_cfg = json.load(fh)
 adapter_cfg["base_model_name_or_path"] = args.base  # PEFT writes the local cache path
-json.dump(adapter_cfg, open(cfg_path, "w"), indent=2)
+with open(cfg_path, "w") as fh:
+    json.dump(adapter_cfg, fh, indent=2)
 with open(f"{out_dir}/README.md", "w") as fh:
     fh.write(f"---\nbase_model: {args.base}\nlibrary_name: peft\nlicense: apache-2.0\n---\n\nWork-in-progress LoRA adapter for JevAlt. Not a release.\n")
 with open(f"{out_dir}/training_args.json", "w") as fh:

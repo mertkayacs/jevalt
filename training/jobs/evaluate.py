@@ -66,15 +66,15 @@ with tarfile.open(hf_hub_download(args.work, "code/jev-code.tar.gz", repo_type="
     t.extractall("/tmp/code", filter="data")
 sys.path[:0] = ["/tmp/code/jevalt/src", "/tmp/code/jevoss/src"]
 
-import torch  # noqa: E402
-import transformers  # noqa: E402
-from transformers import AutoConfig, AutoTokenizer  # noqa: E402
+import torch
+import transformers
+from jevoss import calibrate, probes, report, suites
+from jevoss.compare import dump as dump_decisions
+from jevoss.runner import run
+from transformers import AutoConfig, AutoTokenizer
 
-from jevalt.backends.hf import HFBackend  # noqa: E402
-from jevalt.engine import DecisionEngine  # noqa: E402
-from jevoss import calibrate, probes, report, suites  # noqa: E402
-from jevoss.compare import dump as dump_decisions  # noqa: E402
-from jevoss.runner import run  # noqa: E402
+from jevalt.backends.hf import HFBackend
+from jevalt.engine import DecisionEngine
 
 base = snapshot_download(args.base, allow_patterns=["*.json", "*.jinja", "*.safetensors", "merges.txt", "vocab.json", "*.txt"])
 cfg = AutoConfig.from_pretrained(base)
@@ -124,9 +124,11 @@ if args.calibration.startswith("fit:"):
         log("auto thresholds", calibration["auto_threshold"])
     calibration["fit"] = {"suite": args.calibration[4:], "decisions": len(held), "date": time.strftime("%Y-%m-%d")}
     os.makedirs("/tmp/out", exist_ok=True)
-    json.dump(calibration, open("/tmp/out/calibration.json", "w"), indent=1)
+    with open("/tmp/out/calibration.json", "w") as fh:
+        json.dump(calibration, fh, indent=1)
 elif args.calibration:
-    calibration = json.load(open(hf_hub_download(args.work, args.calibration, repo_type="dataset")))
+    with open(hf_hub_download(args.work, args.calibration, repo_type="dataset")) as fh:
+        calibration = json.load(fh)
 engine = DecisionEngine(backend, model=args.tag, calibration=calibration)
 
 results = []
@@ -163,4 +165,5 @@ with open("/tmp/out/table.md", "w") as fh:
     fh.write(report.table(results))
 api.upload_folder(repo_id=args.work, repo_type="dataset", folder_path="/tmp/out", path_in_repo=f"results/eval-{args.tag}-{stamp}")
 log("uploaded", f"results/eval-{args.tag}-{stamp}")
-print(open("/tmp/out/table.md").read(), flush=True)
+with open("/tmp/out/table.md") as fh:
+    print(fh.read(), flush=True)

@@ -66,13 +66,13 @@ def log(*x):
 with tarfile.open(hf_hub_download(a.work, "code/jev-code.tar.gz", repo_type="dataset")) as t:
     t.extractall("/tmp/code", filter="data")
 sys.path.insert(0, "/tmp/code/jevoss/src")
-from jevoss import probes, report, suites  # noqa: E402
-from jevoss.compare import dump as dump_decisions  # noqa: E402
-from jevoss.runner import http_predictor, run  # noqa: E402
+from jevoss import probes, report, suites
+from jevoss.compare import dump as dump_decisions
+from jevoss.runner import http_predictor, run
 
 subprocess.run(f"uv venv -q /tmp/srv && uv pip install -q --python /tmp/srv/bin/python '{a.install}'", shell=True, check=True)
 env = {**os.environ, "PATH": f"/tmp/srv/bin:{os.environ['PATH']}", **dict(kv.split("=", 1) for kv in a.server_env)}
-server = subprocess.Popen(a.serve, shell=True, env=env, stdout=open("/tmp/server.log", "w"), stderr=subprocess.STDOUT)
+server = subprocess.Popen(a.serve, shell=True, env=env, stdout=open("/tmp/server.log", "w"), stderr=subprocess.STDOUT)  # noqa: SIM115, the log stays open for the server process
 for _ in range(240):
     try:
         urllib.request.urlopen(f"http://127.0.0.1:{a.port}/v1/models", timeout=5)
@@ -82,7 +82,8 @@ for _ in range(240):
     except Exception:  # noqa: BLE001
         time.sleep(5)
 else:
-    print(open("/tmp/server.log").read()[-3000:])
+    with open("/tmp/server.log") as fh:
+        print(fh.read()[-3000:])
     raise SystemExit("server did not start")
 log("server up")
 

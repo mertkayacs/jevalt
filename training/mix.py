@@ -106,7 +106,8 @@ def main():
     for r in train:
         langs[r.get("lang", "en")] = langs.get(r.get("lang", "en"), 0) + 1
     manifest = {"train_sources": train_report, "valid_sources": valid_report, "permuted_copies": len(extra), "train_rows": len(train), "valid_rows": len(valid), "train_by_lang": langs, "seed": a.seed, "duplicates_dropped": len(dropped), "duplicate_label_conflicts": conflicts, "dropped_ids_sample": dropped[:20]}
-    json.dump(manifest, open(out / "manifest.json", "w"), indent=2)
+    with open(out / "manifest.json", "w") as fh:
+        json.dump(manifest, fh, indent=2)
     print(json.dumps(manifest, indent=2))
     if a.upload:
         from huggingface_hub import HfApi

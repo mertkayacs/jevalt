@@ -18,10 +18,11 @@ import random
 import re
 import time
 from collections import Counter, defaultdict
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, ClassVar, Self
 
 import httpx
 
@@ -85,11 +86,11 @@ TEACHERS = {
     ]
 }
 
-QUOTA_WORDS = re.compile(r"quota|rate.?limit|too many|exceed|insufficient|usage limit|capacity", re.I)
+QUOTA_WORDS = re.compile(r"quota|rate.?limit|too many|exceed|insufficient|usage limit|capacity", re.IGNORECASE)
 # A used-up plan window (session, weekly, credits), as opposed to a short request-rate limit.
-EXHAUSTED = re.compile(r"usage limit|quota|insufficient|balance|exceeded your|limit exceeded|upgrade|billing", re.I)
-SECRETISH = re.compile(r"(Bearer\s+|sk-|key[=:]\s*)\S+", re.I)
-ACCOUNT = re.compile(r"\byou \([^)]*\)|\buser(name)?[=:]\s*\S+", re.I)  # providers echo the account name
+EXHAUSTED = re.compile(r"usage limit|quota|insufficient|balance|exceeded your|limit exceeded|upgrade|billing", re.IGNORECASE)
+SECRETISH = re.compile(r"(Bearer\s+|sk-|key[=:]\s*)\S+", re.IGNORECASE)
+ACCOUNT = re.compile(r"\byou \([^)]*\)|\buser(name)?[=:]\s*\S+", re.IGNORECASE)  # providers echo the account name
 
 
 def _load_keys(exits: bool = True) -> dict[str, str]:
@@ -137,7 +138,7 @@ class Client:
     PROBE_S = 600  # how long an availability answer is trusted
     KIMI_CAP = 45  # percentage of the weekly Kimi quota this pipeline may consume
     KIMI_CHECK_EVERY = 5  # Kimi calls between meter reads
-    PROBE_MODEL = {"ollama": "gemma4:31b", "zai": "glm-5.2", "kimi": "k3", "hfr": "google/gemma-4-26B-A4B-it:novita"}
+    PROBE_MODEL: ClassVar[dict[str, str]] = {"ollama": "gemma4:31b", "zai": "glm-5.2", "kimi": "k3", "hfr": "google/gemma-4-26B-A4B-it:novita"}
 
     def __init__(self, *, concurrency: int = 4, run: str = "dev", root: Path | None = None, wait_on_quota: bool = True):
         self.root = root or data_dir()
@@ -160,7 +161,7 @@ class Client:
     async def close(self) -> None:
         await self._http.aclose()
 
-    async def __aenter__(self) -> "Client":
+    async def __aenter__(self) -> Self:
         return self
 
     async def __aexit__(self, *exc) -> None:
@@ -169,7 +170,7 @@ class Client:
     # ------------------------------------------------------------ logging
 
     def _log(self, name: str, record: dict) -> None:
-        record = {"ts": datetime.now(timezone.utc).isoformat(timespec="seconds"), "run": self.run, **record}
+        record = {"ts": datetime.now(UTC).isoformat(timespec="seconds"), "run": self.run, **record}
         with open(self.root / "logs" / name, "a", encoding="utf-8") as f:
             f.write(json.dumps(record, ensure_ascii=False) + "\n")
 

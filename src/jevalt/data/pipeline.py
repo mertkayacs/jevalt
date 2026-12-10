@@ -185,7 +185,7 @@ async def stage_fix(client: Client, lang: str, *, run: str, sets: Sequence[str],
     async def guarded(fset: str) -> None:
         try:
             await one(fset)
-        except Exception as exc:  # one broken set must not stop the others
+        except Exception as exc:  # noqa: BLE001, one broken set must not stop the others
             _drops(run, lang, fset, [{"stage": fset, "reason": "crashed", "detail": f"{type(exc).__name__}: {exc}"[:500]}])
             done[fset] = 0
 
@@ -374,13 +374,13 @@ def write_report(lang: str, *, run: str, kimi: Mapping | None = None) -> Path:
     lines += ["## Teacher agreement (G, kept questions)", "",
               "- Teacher sets (rows): " + ", ".join(f"{k} {v}" for k, v in agree["sets"].items())
               + ". Rows labeled by glm+k3n are the reduced pilot fallback (teachers:2, both must agree) used when the full set was unavailable.",
-              f"- Questions: {agree['questions']}; all teachers of the row share the argmax on {qa.pct(agree['unanimous'], n_q)}; "
-              f"trivial (every teacher put at least 0.95 on the same option): {qa.pct(agree['trivial'], n_q)}.",
+              (f"- Questions: {agree['questions']}; all teachers of the row share the argmax on {qa.pct(agree['unanimous'], n_q)}; "
+              f"trivial (every teacher put at least 0.95 on the same option): {qa.pct(agree['trivial'], n_q)}."),
               "- Pairwise argmax agreement: " + ", ".join(f"{k} {qa.pct(v, agree['pair_n'][k])} (n={agree['pair_n'][k]})" for k, v in agree["pair"].items()) + ".",
               f"- Mean pairwise total variation distance: {sum(agree['tv']) / max(1, len(agree['tv'])):.3f}.",
-              f"- Writer's own argmax matched the card target on {adherence.get('target_hit', 0)} of {adherence.get('targets', 0)} targeted questions; "
+              (f"- Writer's own argmax matched the card target on {adherence.get('target_hit', 0)} of {adherence.get('targets', 0)} targeted questions; "
               f"option or level counts matched the card on {adherence.get('count_match', 0)} of {adherence.get('questions', 0)}; "
-              f"state length / card length ratio: {qa.describe([x * 100 for x in adherence.get('len_ratio', [])])} (percent).", ""]
+              f"state length / card length ratio: {qa.describe([x * 100 for x in adherence.get('len_ratio', [])])} (percent)."), ""]
     lines += ["## Fix-set checks by the teacher ensemble", "", "| Set | Teacher majority agrees with gold |", "|---|---|", _verify_stats(rows), "",
               f"F8 injection: {_injection_stats(rows)}.", ""]
     edits = [r for r in edited if r.get("edit")]
@@ -393,10 +393,10 @@ def write_report(lang: str, *, run: str, kimi: Mapping | None = None) -> Path:
     for r in [r for r in edits if r["edit"]["status"] == "changed"][:4]:
         lines.append(f"- `{r['id']}` by {r['edit']['editor']}: " + "; ".join(str(c) for c in r["edit"].get("changes", [])[:4]))
     lines += ["", "## Language check", "",
-              f"- At validation: {sum(r['checks']['lang']['ok'] for r in valid)}/{len(valid)} G rows passed first time "
-              f"({sum(bool(r['checks']['lang'].get('folded')) for r in valid)} ASCII-folded).",
-              f"- Final rows: {gates['language']['pass']}/{gates['language']['checked']} pass (fastText lid.176, plus the diacritics check); "
-              f"lowest top-language probability {gates['language']['min_prob']}.", ""]
+              (f"- At validation: {sum(r['checks']['lang']['ok'] for r in valid)}/{len(valid)} G rows passed first time "
+              f"({sum(bool(r['checks']['lang'].get('folded')) for r in valid)} ASCII-folded)."),
+              (f"- Final rows: {gates['language']['pass']}/{gates['language']['checked']} pass (fastText lid.176, plus the diacritics check); "
+              f"lowest top-language probability {gates['language']['min_prob']}."), ""]
     for fail in gates["language"]["fails"][:5]:
         lines.append(f"  - {fail}")
     lines += ["## Gates", "", f"- Schema and compile failures: {len(gates['schema_fail'])}", f"- Rows with PII pattern hits: {len(gates['pii_rows'])}",

@@ -3,10 +3,9 @@ then validated and (TR, DE) passed through a native edit by a different model.""
 
 from __future__ import annotations
 
-import os
-
 import json
 import math
+import os
 import re
 import unicodedata
 from collections.abc import Mapping, Sequence
@@ -566,7 +565,7 @@ def card_adherence(rows: list[dict]) -> dict:
                 if target.startswith("answer: "):
                     stats["target_hit"] += top == target.split()[1]
                 elif target.startswith("position ") and spec["type"] == "choice":
-                    labels = list((q.get("criteria") or {}))
+                    labels = list(q.get("criteria") or {})
                     k = int(target.split()[1]) - 1
                     stats["target_hit"] += k < len(labels) and labels[k] == top
                 elif target.startswith("level "):

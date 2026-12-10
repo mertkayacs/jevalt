@@ -79,7 +79,9 @@ def check_row(row: Mapping[str, Any], *, min_q: int = 1, max_q: int = 6) -> list
     if not problems and (hit := denylisted(row)):
         problems.append(f"contains a denylisted name ({hit[:1]}...)")
     if not problems:
-        from .prompts import copied  # rows must be teacher text, never our prompt wording
+        from .prompts import (
+            copied,  # rows must be teacher text, never our prompt wording
+        )
 
         grab = copied(" ".join(natural_text(row)))
         if grab:

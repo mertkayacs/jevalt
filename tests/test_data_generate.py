@@ -34,7 +34,7 @@ def cards(n):
 
 
 def test_complete_batches_are_not_retried():
-    rows, drops, calls = run("dst", "en", cards(8), lambda w, c: ([{"id": x["card"]} for x in c], []), True)
+    rows, _drops, calls = run("dst", "en", cards(8), lambda w, c: ([{"id": x["card"]} for x in c], []), True)
     assert calls == [("dst", 8)] and len(rows) == 8
 
 

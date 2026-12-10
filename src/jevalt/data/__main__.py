@@ -84,7 +84,7 @@ async def run(args: argparse.Namespace) -> None:
                         print(lang, "fix", await pipeline.stage_fix(client, lang, run=args.run, sets=sets, n=args.fix_n, seed=args.seed), flush=True)
                     if "reason" in todo:
                         print(lang, "traces", await pipeline.stage_reason(client, lang, run=args.run, plan=PILOT_TRACES), flush=True)
-                except Exception:  # keep the other languages running
+                except Exception:  # noqa: BLE001, keep the other languages running
                     import traceback
 
                     traceback.print_exc()

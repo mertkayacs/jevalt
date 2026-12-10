@@ -2,7 +2,15 @@
 
 import pytest
 
-from jevalt.data.validate import check_row, check_targets, folded, language_check, leaks, scrub, scrub_text
+from jevalt.data.validate import (
+    check_row,
+    check_targets,
+    folded,
+    language_check,
+    leaks,
+    scrub,
+    scrub_text,
+)
 
 
 def row(**questions):

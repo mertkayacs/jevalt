@@ -91,8 +91,8 @@ DOMAINS: dict[str, tuple[str, list[str]]] = {
          "partnership pitch", "event booth visitor note"],
     ),
     "public_services": (
-        "applications to public offices and municipalities. Turkish rows: e-Devlet style online flows, belediye, nüfus müdürlüğü. "
-        "German rows: letters to and from Behörden (Bürgeramt, Finanzamt, Ausländerbehörde). English rows: city council and state agency forms",
+        ("applications to public offices and municipalities. Turkish rows: e-Devlet style online flows, belediye, nüfus müdürlüğü. "
+        "German rows: letters to and from Behörden (Bürgeramt, Finanzamt, Ausländerbehörde). English rows: city council and state agency forms"),
         ["residence registration", "building permit question", "parking permit application", "tax office letter", "benefit application status",
          "document appointment", "noise complaint to the municipality"],
     ),

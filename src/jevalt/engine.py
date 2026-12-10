@@ -14,7 +14,7 @@ import time
 from collections.abc import Mapping, Sequence
 from typing import Any, Protocol
 
-from .format import Compiled, UNKNOWN, compile_request, confidence, render
+from .format import UNKNOWN, Compiled, compile_request, confidence, render
 
 REASONING_MODES = {"off", "on", "auto"}
 

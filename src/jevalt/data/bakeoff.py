@@ -111,7 +111,7 @@ async def bakeoff(lang: str, run: str, concurrency: int = 2, keys: dict | None =
                 rows, drops = await write_with_writer(client, lang, writer_key, bc)
                 texts = extract_texts(rows)
                 print(f"    wrote {len(rows)}, drops {len(drops)}", flush=True)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001, a failed writer is recorded and the others still run
                 print(f"    FAILED: {exc}", flush=True)
                 results[writer_key] = {"model": t.id, "error": str(exc), "rows": 0, "scores": {}}
                 continue
@@ -130,7 +130,7 @@ async def bakeoff(lang: str, run: str, concurrency: int = 2, keys: dict | None =
                     )
                     results[writer_key]["scores"][rater_key] = score
                     print(f"      mean={score['mean']:.2f} n={score['n']} dist={score['distribution']}", flush=True)
-                except Exception as exc:
+                except Exception as exc:  # noqa: BLE001, a failed rater is recorded and the others still run
                     print(f"      rating FAILED: {exc}", flush=True)
                     results[writer_key]["scores"][rater_key] = {"error": str(exc)}
 
@@ -140,8 +140,8 @@ async def bakeoff(lang: str, run: str, concurrency: int = 2, keys: dict | None =
 def write_report(lang: str, results: dict, out_dir: Path) -> None:
     """Write the bake-off report section for one language."""
     lines = [f"# Native writer bake-off: {lang}", "",
-             f"12 cards per writer. Two raters per writer, each from a different model family.",
-             f"RUBRIC_VERSION: native-feel-v1. Score: 1=clearly translated/wrong, 3=understandable but stiff, 5=native.",
+             "12 cards per writer. Two raters per writer, each from a different model family.",
+             "RUBRIC_VERSION: native-feel-v1. Score: 1=clearly translated/wrong, 3=understandable but stiff, 5=native.",
              ""]
     lines += ["## Per-writer results", ""]
     lines += ["| Writer | Model | Rows | Rater 1 | Rater 2 | Mean |",
@@ -226,8 +226,8 @@ async def main() -> None:
 
 def write_combined_report(all_results: dict, out_dir: Path) -> None:
     lines = ["# Native writer bake-off", "",
-             f"12 cards per language, per writer. Two raters per writer from different model families.",
-             f"RUBRIC_VERSION: native-feel-v1. 1=clearly translated/wrong, 3=understandable but stiff, 5=native.",
+             "12 cards per language, per writer. Two raters per writer from different model families.",
+             "RUBRIC_VERSION: native-feel-v1. 1=clearly translated/wrong, 3=understandable but stiff, 5=native.",
              ""]
     for lang, results in sorted(all_results.items()):
         lines += [f"## {LANG_NAMES[lang]} ({lang})", ""]

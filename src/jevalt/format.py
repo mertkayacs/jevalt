@@ -102,7 +102,7 @@ def compile_request(
     lines: list[str] = []
     for name, question in questions.items():
         if not isinstance(question, Mapping):
-            raise ValueError(f"question {name!r} must be an object")
+            raise ValueError(f"question {name!r} must be an object")  # noqa: TRY004, the server maps ValueError to 422
         opts = options(question)
         kind = question["type"]
         if abstain and kind in {"choice", "score"} and UNKNOWN not in {v for v, _ in opts}:

@@ -8,12 +8,20 @@ import statistics
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 from functools import lru_cache
-from pathlib import Path
 from typing import Any
 
 from jevalt.format import render
 
-from .common import argmax, compiled, data_dir, field_values, has_tag, read_jsonl, sha, text_of
+from .common import (
+    argmax,
+    compiled,
+    data_dir,
+    field_values,
+    has_tag,
+    read_jsonl,
+    sha,
+    text_of,
+)
 from .validate import check_row, check_targets, language_check, pii_hits
 
 RECORD_KEYS = ("id", "lang", "source", "license", "split", "tags", "state", "questions", "targets", "reasoning", "teachers", "abstain")
@@ -115,7 +123,7 @@ def token_length(row: Mapping) -> int:
         c.messages[2]["reasoning_content"] = row["reasoning"]
     try:
         return len(_tokenizer().encode(render(c)).ids)
-    except Exception:  # tokenizer unavailable: DATA.md fallback estimate
+    except Exception:  # noqa: BLE001, tokenizer unavailable: DATA.md fallback estimate
         return int(len(render(c)) / 3.5)
 
 

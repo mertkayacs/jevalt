@@ -1,8 +1,6 @@
 """Tests for training/cards.py: card() and gguf_card() with fixture JSONs."""
 
-import json
 
-import pytest
 
 from training.cards import card, gguf_card
 

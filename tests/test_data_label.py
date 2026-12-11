@@ -92,7 +92,7 @@ def test_row_losing_more_than_half_is_dropped():
 
 
 def test_row_losing_exactly_half_keeps_the_rest():
-    row, drops = apply_labels(_row(2), _dists({"q0": True, "q1": False}))
+    row, _drops = apply_labels(_row(2), _dists({"q0": True, "q1": False}))
     assert row is not None and list(row["questions"]) == ["q0"] and list(row["targets"]) == ["q0"]
     assert set(row["teachers"]) == {"glm", "ds", "mistral"} and "q1" not in row["teachers"]["glm"]["dist"]
     assert row["targets"]["q0"]["label"] == "yes" and "teachers:3" in row["tags"]

@@ -33,7 +33,11 @@ from .common import (
     target,
     text_of,
 )
-from .label import FALLBACK, LABELERS, teacher_dists  # LABELERS: default when a caller passes none
+from .label import (  # LABELERS: default when a caller passes none
+    FALLBACK,
+    LABELERS,
+    teacher_dists,
+)
 from .providers import HFR, TEACHERS, Client, GiveUp
 from .rules import RULES, SETS, check_variant, check_vocab, instance, template_messages
 from .validate import FIELD_RE, LABEL_RE, check_row, language_check
@@ -194,7 +198,7 @@ async def build_f1(client: Client, rows: Sequence[Mapping], n: int, seed: str, t
 
         def check(data: Any) -> Any:
             if not isinstance(data, Mapping):
-                raise ValueError("expected a JSON object")
+                raise ValueError("expected a JSON object")  # noqa: TRY004, a wrong shape is a rejected reply, and callers catch ValueError
             if data.get("feasible") is False:
                 return data
             new = data.get("state")
@@ -586,7 +590,7 @@ async def _rule_templates(client: Client, lang: str, name: str, k: int) -> dict:
     def check(data: Any) -> dict:
         variants = data.get("variants") if isinstance(data, Mapping) else None
         if not isinstance(variants, list):
-            raise ValueError('expected {"variants": [...]}')
+            raise ValueError('expected {"variants": [...]}')  # noqa: TRY004, a wrong shape is a rejected reply, and callers catch ValueError
         vocab = check_vocab(rule, data.get("vocab"))
         good, errors = [], []
         for v in variants:

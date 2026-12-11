@@ -117,7 +117,7 @@ def compile_row(row: Mapping[str, Any], include_targets: bool = True) -> Compile
         row_targets = {}
     for field, question in questions.items():
         if not isinstance(question, Mapping):
-            raise ValueError(f"{row.get('id', '<missing id>')}: question {field!r} is not an object")
+            raise ValueError(f"{row.get('id', '<missing id>')}: question {field!r} is not an object")  # noqa: TRY004, kept as in Intern-Decision
         options = _options(question)
         if not options:
             raise ValueError(f"{row.get('id', '<missing id>')}: question {field!r} has no options")

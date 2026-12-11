@@ -64,8 +64,8 @@ def license_table() -> str:
     lines = [
         "# Public dataset licenses",
         "",
-        f"Checked {date.today().isoformat()} against each dataset's Hugging Face card (metadata `license` and the card text). "
-        "Only rows with a confirmed license go into training; evaluation-only sets never enter train.",
+        (f"Checked {date.today().isoformat()} against each dataset's Hugging Face card (metadata `license` and the card text). "
+        "Only rows with a confirmed license go into training; evaluation-only sets never enter train."),
         "",
         "| Dataset | Card metadata license | Planned use | Revision | Note |",
         "|---|---|---|---|---|",
@@ -79,15 +79,16 @@ def license_table() -> str:
             meta = ", ".join(meta) if isinstance(meta, list) else (meta or "none")
             revision = info.sha[:10]
             try:
-                card = open(hf_hub_download(repo, "README.md", repo_type="dataset", revision=info.sha), encoding="utf-8").read()
-            except Exception:  # gated cards cannot be read without accepting terms
+                with open(hf_hub_download(repo, "README.md", repo_type="dataset", revision=info.sha), encoding="utf-8") as fh:
+                    card = fh.read()
+            except Exception:  # noqa: BLE001, gated cards cannot be read without accepting terms
                 card = ""
             body = card.split("---", 2)[-1] if card.startswith("---") else card
             hits = _license_section(body)
             if not hits:
                 found = [ln.strip() for ln in body.splitlines() if LICENSE_LINE.search(ln) and len(ln.strip()) > 8 and not BOILERPLATE.search(ln)]
                 hits = ([ln for ln in found if STRONG.search(ln)] + [ln for ln in found if not STRONG.search(ln)])[:3]
-        except Exception as exc:  # keep going: one missing card should not hide the rest
+        except Exception as exc:  # noqa: BLE001, keep going: one missing card should not hide the rest
             meta, revision, hits = f"error: {type(exc).__name__}", "-", []
         lines.append(f"| [{repo}]({url}) | {meta} | {use} | {revision} | {note} |")
         quotes.append(f"### {repo}\n\n{url}\n\n" + ("\n".join(f"> {h[:300]}" for h in hits) if hits else "> (no license sentence in the card body)"))
@@ -133,7 +134,7 @@ async def massive_texts(client: Client, lang: str, scenarios: list[str], intents
 
     def check(data: Any) -> dict:
         if not isinstance(data, Mapping):
-            raise ValueError("expected an object")
+            raise ValueError("expected an object")  # noqa: TRY004, the caller retries on ValueError
         for key, labels in (("scenarios", scenarios), ("intents", intents)):
             missing = set(labels) - set(data.get(key) or {})
             if missing:

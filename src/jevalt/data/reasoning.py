@@ -96,7 +96,7 @@ async def trace_row(client: Client, row: Mapping, teacher: str) -> tuple[dict | 
 
         def check(data: Any) -> dict:
             if not isinstance(data, Mapping) or not isinstance(data.get("trace"), str) or not isinstance(data.get("answers"), Mapping):
-                raise ValueError('expected {"trace": "...", "answers": {...}}')
+                raise ValueError('expected {"trace": "...", "answers": {...}}')  # noqa: TRY004, a wrong shape is a rejected reply, and callers catch ValueError
             return data
 
         try:

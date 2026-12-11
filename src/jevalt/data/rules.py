@@ -72,7 +72,7 @@ class Fmt:
 
     def round_money(self, x: float) -> Decimal:
         step = 5 if self.scale == 1 else 50
-        return Decimal(int(round(x * self.scale / step)) * step)
+        return Decimal(round(x * self.scale / step) * step)
 
     def weekdays(self) -> list[tuple[str, str]]:
         """(label, name) for Monday..Sunday from CLDR; labels are ASCII-folded names."""
@@ -124,7 +124,7 @@ def side(r: random.Random, *, span: int = 20) -> int:
     return r.choice([1, 1, r.randint(2, span)])
 
 
-def money_side(r: random.Random, fmt: "Fmt", lo: float, hi: float) -> Decimal:
+def money_side(r: random.Random, fmt: Fmt, lo: float, hi: float) -> Decimal:
     """Money offset at or below zero half the time (zero included)."""
     if r.random() < 0.5:
         return r.choice([Decimal(0), -fmt.amount(lo, hi)])
@@ -362,9 +362,7 @@ def _returns(r, fmt, pool):
     opened, on_sale = r.random() < 0.5, r.random() < 0.4
     window = el_days if category == "electronics" else std_days
     days = max(0, window + side(r, span=10))
-    if category == "hygiene" and opened:
-        outcome = "not_returnable"
-    elif days > window:
+    if category == "hygiene" and opened or days > window:
         outcome = "not_returnable"
     else:
         outcome = "store_credit" if on_sale else "full_refund"
@@ -705,7 +703,7 @@ def check_variant(rule: Rule, v: Any) -> Mapping:
     from .validate import FIELD_RE, LABEL_RE
 
     if not isinstance(v, Mapping) or not isinstance(v.get("state"), (str, dict)) or not isinstance(v.get("questions"), Mapping):
-        raise ValueError("variant needs a state (string or object) and questions")
+        raise ValueError("variant needs a state (string or object) and questions")  # noqa: TRY004, a wrong shape is a rejected reply, and callers catch ValueError
     texts = list(_strings([v["state"], v["questions"], [v.get(f"{n}_line", "") for n in rule.lists]]))
     used = {m for t in texts for m in PLACEHOLDER.findall(t)}
     missing = set(rule.slots) - used
@@ -765,7 +763,7 @@ def check_vocab(rule: Rule, vocab: Any) -> Mapping:
     if not rule.vocab:
         return {}
     if not isinstance(vocab, Mapping):
-        raise ValueError('"vocab" object missing')
+        raise ValueError('"vocab" object missing')  # noqa: TRY004, a wrong shape is a rejected reply, and callers catch ValueError
     snake = re.compile(r"^[a-z0-9_]{1,40}$")
     for key, (kind, n, _) in rule.vocab.items():
         got = vocab.get(key)

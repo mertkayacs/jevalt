@@ -26,7 +26,7 @@ def load_engine(args):
             from huggingface_hub import hf_hub_download
 
             path = hf_hub_download(repo, args.file)
-        backend = LlamaCppBackend(path, n_ctx=args.ctx, n_threads=args.threads, mmap=True if args.mmap else False, repack=not args.no_repack)
+        backend = LlamaCppBackend(path, n_ctx=args.ctx, n_threads=args.threads, mmap=bool(args.mmap), repack=not args.no_repack)
     else:
         from .backends.hf import HFBackend
 
@@ -91,7 +91,13 @@ def main(argv=None):
 
         uvicorn.run(create_app(engine), host=args.host, port=args.port)
     else:
-        raw = sys.stdin.read() if args.request == "-" else open(args.request).read() if os.path.exists(args.request) else args.request
+        if args.request == "-":
+            raw = sys.stdin.read()
+        elif os.path.exists(args.request):
+            with open(args.request) as fh:
+                raw = fh.read()
+        else:
+            raw = args.request
         print(json.dumps(engine.predict(json.loads(raw)), ensure_ascii=False, indent=2))
 
 

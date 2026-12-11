@@ -9,7 +9,16 @@ import pytest
 
 from jevalt.data.common import one_hot
 from jevalt.data.fixsets import complement, inject, ordinal_smooth, twin_dist
-from jevalt.data.rules import RULES, Fmt, add_business_days, age_on, ascii_label, check_variant, instance, working_days
+from jevalt.data.rules import (
+    RULES,
+    Fmt,
+    add_business_days,
+    age_on,
+    ascii_label,
+    check_variant,
+    instance,
+    working_days,
+)
 
 # ---------------------------------------------------------------- date arithmetic
 
@@ -144,7 +153,7 @@ def test_sum_limit_gold_matches_the_items():
 
 def test_count_gold_is_recounted_from_the_rendered_records():
     rule = RULES["count_records"]
-    variant = _variant(rule)
+    _variant(rule)
     for seed in range(40):
         r = random.Random(seed)
         facts = rule.sample(r, Fmt("tr", r), {**NAMES, **VOCAB})

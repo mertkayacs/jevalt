@@ -51,9 +51,11 @@ def create_app(engine: DecisionEngine, *, api_key: str | None = None, release_da
     async def systemone(request: Request):
         check(request)
         try:
-            body: dict[str, Any] = await request.json()
+            body: Any = await request.json()
         except ValueError:
             raise HTTPException(422, "body must be JSON") from None
+        if not isinstance(body, dict):
+            raise HTTPException(422, "body must be a JSON object")
         if "state" not in body or not isinstance(body.get("questions"), dict) or not body["questions"]:
             raise HTTPException(422, "request needs `state` and a non-empty `questions` object")
         try:

@@ -1,0 +1,36 @@
+# Changelog
+
+## [0.1.1](https://github.com/mertkayacs/jevalt/compare/v0.1.0...v0.1.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **cli:** do not apply the default model's calibration to a local gguf file ([#11](https://github.com/mertkayacs/jevalt/issues/11)) ([8057683](https://github.com/mertkayacs/jevalt/commit/8057683936f8c1fd4e802e498d552a2a53ce0a48)), closes [#8](https://github.com/mertkayacs/jevalt/issues/8)
+* **engine:** reject non-boolean abstain requests ([#18](https://github.com/mertkayacs/jevalt/issues/18)) ([df80cc3](https://github.com/mertkayacs/jevalt/commit/df80cc3f3c1a0465fda78edd0d15e7299b3d0c32)), closes [#16](https://github.com/mertkayacs/jevalt/issues/16)
+* **engine:** validate conformal coverage requests ([#19](https://github.com/mertkayacs/jevalt/issues/19)) ([b6a8c93](https://github.com/mertkayacs/jevalt/commit/b6a8c93100565985103c63a8b9d9d5e619257ad8)), closes [#15](https://github.com/mertkayacs/jevalt/issues/15)
+
+
+### Documentation
+
+* add contributor guide and issue forms ([141393d](https://github.com/mertkayacs/jevalt/commit/141393d07b11d97933ac91598d9d1553e1630377))
+* add the Google Search Console verification file ([70c4d79](https://github.com/mertkayacs/jevalt/commit/70c4d793db67bab65fad24f8a2b89f13c7ba6902))
+* **brand:** add the logo kit ([832bf53](https://github.com/mertkayacs/jevalt/commit/832bf53ccb5b28304869a92fa05fcc1283a523b5))
+* **brand:** use the new JevAlt logo kit ([5b6389d](https://github.com/mertkayacs/jevalt/commit/5b6389d9bd61c388efc71c1986772b9064aab73c))
+* **contributing:** explain how to claim an issue ([#25](https://github.com/mertkayacs/jevalt/issues/25)) ([a58bf70](https://github.com/mertkayacs/jevalt/commit/a58bf70fc6d68ad585bf623fc3266c68191000c2))
+* plainer README for first-time visitors ([fdcdf8f](https://github.com/mertkayacs/jevalt/commit/fdcdf8f2b43c5c31266d1f14daa7a38a4287b7fb))
+* **platforms:** refresh jevalt media and publication docs ([1c9bea8](https://github.com/mertkayacs/jevalt/commit/1c9bea89e1e3a9e454a67294d66bc6974e4b76a6))
+* **platforms:** remove option-order claims and recount live tests ([14d4b29](https://github.com/mertkayacs/jevalt/commit/14d4b293dd1494ac1cdc8a298a9d6e800c1db499))
+* **readme:** add CI badge, good first issue pointer and cross-links ([e11499f](https://github.com/mertkayacs/jevalt/commit/e11499fa7783c29e278768f87c5337771449a4fb))
+* **readme:** add open source banner ([e42f5e9](https://github.com/mertkayacs/jevalt/commit/e42f5e90aeaeb994cb77c4c04a6e388213909ca1))
+* **readme:** bring back the Emberwick hero and the accuracy chart, add the Eschatia Labs mark ([a33a4c1](https://github.com/mertkayacs/jevalt/commit/a33a4c15388bf5cc3f4f2277ec56f2b8d31f86d7))
+* **readme:** plain wording, restore details ([ff6dde5](https://github.com/mertkayacs/jevalt/commit/ff6dde50e0449e32c61694be04c00b04cd84acc9))
+* **readme:** rebuild the readme in the new format ([834e211](https://github.com/mertkayacs/jevalt/commit/834e211887a855511a21349ea9f669b810b12cdd))
+* **readme:** sharpen description, add faq and citation ([20c60b5](https://github.com/mertkayacs/jevalt/commit/20c60b55ca770d54924854d6fce4b42e3f08af3b))
+* **readme:** show contributor avatars under the intro ([8e8b477](https://github.com/mertkayacs/jevalt/commit/8e8b4777729aa734c9516f335466b7acd007e020))
+* **readme:** show the lab mark in its dark-ground version on dark themes ([4c117d6](https://github.com/mertkayacs/jevalt/commit/4c117d67ecc151c8788af4f2a4841f1635be4349))
+* **security:** add a security policy ([1857821](https://github.com/mertkayacs/jevalt/commit/185782123a577f0e21288ec132672469333452b7))
+* **site:** add page metadata ([3ba3590](https://github.com/mertkayacs/jevalt/commit/3ba35908a27b41d679932370f7f3baa2c830b2e1))
+* **site:** exclude repository notes ([b91599a](https://github.com/mertkayacs/jevalt/commit/b91599a0a61786b63b68dafa2716f7b4df88a217))
+* **site:** preserve image display sizes ([a3f7012](https://github.com/mertkayacs/jevalt/commit/a3f701250690e4ea2205f96c2403c11cec54616a))
+* **site:** render collapsed test results ([92c5771](https://github.com/mertkayacs/jevalt/commit/92c5771408ece1e6fdd4695b259b09bd7495bad6))
+* **site:** set image dimensions ([136e54f](https://github.com/mertkayacs/jevalt/commit/136e54ff531188a14bccae89d5b94a35d1545ebc))

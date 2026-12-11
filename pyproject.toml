@@ -1,6 +1,6 @@
 [project]
 name = "jevalt"
-version = "0.1.0"
+version = "0.1.1"
 description = "Open, local decision models with the Jev contract: typed Choice, Score and Noul answers with calibrated probabilities, optional reasoning, 4 GB RAM."
 readme = "README.md"
 license = "Apache-2.0"

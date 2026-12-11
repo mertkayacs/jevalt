@@ -11,6 +11,20 @@ DEFAULT_REPO = "mertkayacs/Deem-4B-GGUF"
 DEFAULT_FILE = "Deem-4B-Q4_K_M.gguf"
 
 
+DEFAULT_MAX_REASONING_TOKENS = 256
+
+
+def positive_int(value: str) -> int:
+    """argparse type: a whole number of at least 1, refused while the arguments are parsed."""
+    try:
+        number = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"expected a positive whole number, got {value!r}") from None
+    if number < 1:
+        raise argparse.ArgumentTypeError(f"expected a positive whole number, got {value!r}")
+    return number
+
+
 def load_engine(args):
     from .engine import DecisionEngine
 
@@ -60,7 +74,9 @@ def load_engine(args):
         name = os.path.basename(args.file).removesuffix(".gguf")
     else:
         name = repo.split("/")[-1].removesuffix("-GGUF")
-    return DecisionEngine(backend, model=name, calibration=calibration)
+    # getattr: a Namespace built by a caller without the flag keeps the engine's default.
+    max_reasoning_tokens = getattr(args, "max_reasoning_tokens", DEFAULT_MAX_REASONING_TOKENS)
+    return DecisionEngine(backend, model=name, calibration=calibration, max_reasoning_tokens=max_reasoning_tokens)
 
 
 def main(argv=None):
@@ -77,6 +93,13 @@ def main(argv=None):
         s.add_argument("--device", default=None)
         s.add_argument("--mmap", action="store_true", help="memory-map the GGUF file (lower disk I/O, higher peak RAM on Q4_K_M)")
         s.add_argument("--no-repack", action="store_true", help="disable weight repacking (saves RAM)")
+        s.add_argument(
+            "--max-reasoning-tokens",
+            type=positive_int,
+            default=DEFAULT_MAX_REASONING_TOKENS,
+            metavar="N",
+            help=f"longest reasoning trace, in tokens (default {DEFAULT_MAX_REASONING_TOKENS})",
+        )
         if name == "serve":
             s.add_argument("--host", default="127.0.0.1")
             s.add_argument("--port", type=int, default=8000)

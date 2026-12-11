@@ -9,7 +9,7 @@ Jev answers in one pass. That is fast, and TypeSafe's own notes say where it hur
 | `reasoning` | What happens | When to use it |
 |---|---|---|
 | `off` | One forward pass. Same speed as a plain decision. | Routing, tagging, moderation at volume. |
-| `on` | The model writes a short trace (at most 256 tokens), then scores the options with the trace in view. | Policies with exceptions, dates, sums, multi-step questions. |
+| `on` | The model writes a short trace (at most 256 tokens by default), then scores the options with the trace in view. | Policies with exceptions, dates, sums, multi-step questions. |
 | `auto` | Decide first. Only answers with confidence below a per-type threshold get a second pass with a trace. | A good default when most requests are easy and a few are not. |
 
 The trace is written in the language of the request: English for Deem-4B, Turkish for Karar-4B, German for Wähler-4B. It comes back in `answers[id].reasoning` so you can log it or show it to a reviewer.
@@ -35,6 +35,17 @@ A request to Deem-4B (the output below is real, from the public Space):
 ```
 
 With `"reasoning": "off"` the same request returns `noul` 0.23: the answer is already no, with less certainty. `"auto"` returns the `off` answer here, because Deem-4B's fitted threshold for Noul questions is 0 (see below).
+
+## Trace length
+
+A trace stops at 256 tokens unless you say otherwise. `--max-reasoning-tokens N` sets the limit for a server or a single request from the command line:
+
+```bash
+jevalt serve --max-reasoning-tokens 96      # shorter traces, lower latency
+jevalt ask --max-reasoning-tokens 512 request.json
+```
+
+`N` must be a whole number of at least 1; anything else is refused when the arguments are read, before the model loads. A shorter limit cuts a trace off mid-thought, so check accuracy on your own requests before lowering it. From Python, pass `max_reasoning_tokens=` to `DecisionEngine`.
 
 ## How the trace is used
 

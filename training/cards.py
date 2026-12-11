@@ -65,6 +65,11 @@ PROBE_NAMES = {
 }
 
 
+def _load_json(path):
+    with open(path) as fh:
+        return json.load(fh)
+
+
 def fmt(x, digits=3):
     return "-" if x is None else f"{x:.{digits}f}"
 
@@ -92,7 +97,7 @@ def _probe_fmt(value, probe_id):
 
 def results_table(ours: dict, base: dict, suites: list[str], label_ours: str, label_base: str) -> str:
     rows = [f"| Suite | Decisions | {label_base} acc / Brier | {label_ours} acc / Brier | Δ acc | Δ Brier |", "|---|---|---|---|---|---|"]
-    by = lambda res: {(r["suite"], r.get("reasoning", "off")): r["overall"] for r in res["results"]}  # noqa: E731
+    by = lambda res: {(r["suite"], r.get("reasoning", "off")): r["overall"] for r in res["results"]}
     o, b = by(ours), by(base)
     for suite in suites:
         key = (suite, "off")
@@ -295,18 +300,18 @@ def charts_section(lang: str, comp: dict, notes: str = "") -> str:
     """Results as three charts in the model's language (assets/<chart>.png in the model repo), one line on
     method, where the other models do better, and the significance notes folded away."""
     key = {"en": "deem-4b", "tr": "karar-4b", "de": "wahler-4b"}[lang]
-    name, repo = MODELS[lang]["name"], MODELS[lang]["repo"]
+    repo = MODELS[lang]["repo"]
     behind = {"kev-4b": [], "laya": []}
     for suite in COMPARE_ROWS[lang]:
         row = comp["suites"].get(suite, {})
-        for other in behind:
+        for other, worse in behind.items():
             if key in row and other in row and row[other]["accuracy"] > row[key]["accuracy"]:
-                behind[other].append(SUITE_NAMES[suite])
+                worse.append(SUITE_NAMES[suite])
     for probe, _, _, short in COMPARE_PROBES:
         row = comp["probes"].get(probe, {})
-        for other in behind:
+        for other, worse in behind.items():
             if key in row and other in row and row[other] < row[key]:
-                behind[other].append(short)
+                worse.append(short)
 
     def where(items):
         return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
@@ -320,7 +325,7 @@ def charts_section(lang: str, comp: dict, notes: str = "") -> str:
     if only := [x for x in behind["laya"] if x not in both]:
         others.append(f"Laya does better on {where(only)}")
     others.append("Laya is far smaller and faster")
-    chart = lambda c: f"![{CHART_ALT[c]}](https://huggingface.co/mertkayacs/{repo}/resolve/main/assets/{c}.png)"  # noqa: E731
+    chart = lambda c: f"![{CHART_ALT[c]}](https://huggingface.co/mertkayacs/{repo}/resolve/main/assets/{c}.png)"
     charts = "\n\n".join(chart(c) for c in ("langs", "fixes"))
     folded = f"\n<details>\n<summary><b>Significance and caveats</b></summary>\n\n{chart('jev')}\n\n{notes}\n\n</details>\n"
     return f"""## Results
@@ -605,12 +610,14 @@ if __name__ == "__main__":
 
     a = p.parse_args()
     if a.cmd == "model":
-        gguf = json.load(open(a.gguf_report)) if a.gguf_report else None
-        training = json.load(open(a.training_summary)) if a.training_summary else None
-        probes = json.load(open(a.probe_results)) if a.probe_results else None
-        baseline = json.load(open(a.probe_baseline)) if a.probe_baseline else None
-        open(a.out, "w").write(card(a.lang, json.load(open(a.ours)), json.load(open(a.base)), a.suites, gguf, training, probes, baseline))
+        gguf = _load_json(a.gguf_report) if a.gguf_report else None
+        training = _load_json(a.training_summary) if a.training_summary else None
+        probes = _load_json(a.probe_results) if a.probe_results else None
+        baseline = _load_json(a.probe_baseline) if a.probe_baseline else None
+        with open(a.out, "w") as fh:
+            fh.write(card(a.lang, _load_json(a.ours), _load_json(a.base), a.suites, gguf, training, probes, baseline))
     elif a.cmd == "gguf":
-        exp = json.load(open(a.export_report)) if a.export_report else None
-        mem = json.load(open(a.memory_report)) if a.memory_report else None
-        open(a.out, "w").write(gguf_card(a.lang, exp, mem))
+        exp = _load_json(a.export_report) if a.export_report else None
+        mem = _load_json(a.memory_report) if a.memory_report else None
+        with open(a.out, "w") as fh:
+            fh.write(gguf_card(a.lang, exp, mem))

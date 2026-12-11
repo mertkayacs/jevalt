@@ -41,14 +41,15 @@ def main() -> None:
 
     rows, seen = [], set()
     for path in a.inputs:
-        for line in open(path, encoding="utf-8"):
-            if not line.strip():
-                continue
-            row = json.loads(line)
-            if row.get("lang", a.lang) != a.lang or row["id"] in seen:
-                continue
-            seen.add(row["id"])
-            rows.append(row)
+        with open(path, encoding="utf-8") as fh:
+            for line in fh:
+                if not line.strip():
+                    continue
+                row = json.loads(line)
+                if row.get("lang", a.lang) != a.lang or row["id"] in seen:
+                    continue
+                seen.add(row["id"])
+                rows.append(row)
 
     buckets: dict[str, list[dict]] = defaultdict(list)
     for row in rows:

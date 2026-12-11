@@ -62,7 +62,8 @@ with open(probe_path_local) as fh:
 reqs = [{"state": r["state"], "questions": r["questions"]} for r in probes]
 
 probe_dump = "/tmp/probe.json"
-json.dump(reqs, open(probe_dump, "w"))
+with open(probe_dump, "w") as fh:
+    json.dump(reqs, fh)
 
 results = {"tag": args.tag, "ctx": args.ctx, "threads": args.threads, "probe_n": len(reqs), "runs": {}}
 
@@ -118,10 +119,11 @@ print(json.dumps({{
     "argmax": argmax,
 }}))
 """
-        open("/tmp/worker.py", "w").write(worker)
+        with open("/tmp/worker.py", "w") as fh:
+            fh.write(worker)
 
         log(fname, config_name)
-        out = subprocess.run([sys.executable, "/tmp/worker.py", gguf_path], capture_output=True, text=True, timeout=600)
+        out = subprocess.run([sys.executable, "/tmp/worker.py", gguf_path], capture_output=True, text=True, timeout=600, check=False)
         last = out.stdout.strip().splitlines()[-1] if out.stdout.strip() else out.stderr[-500:]
         if last.startswith("{"):
             run_result = json.loads(last)
@@ -141,7 +143,8 @@ print(json.dumps({{
         log(fname, config_name, {k: v for k, v in run_result.items() if k != "first_probs"})
 
 out_path = "/tmp/memory-results.json"
-json.dump(results, open(out_path, "w"), indent=2)
+with open(out_path, "w") as fh:
+    json.dump(results, fh, indent=2)
 dest = f"results/memory-{args.tag}-{int(time.time())}/"
 api.upload_file(path_or_fileobj=out_path, path_in_repo=dest + "results.json", repo_id=args.work, repo_type="dataset")
 log("uploaded", dest)

@@ -47,6 +47,6 @@ with tarfile.open(hf_hub_download(args.work, "code/jev-code.tar.gz", repo_type="
     t.extractall("/tmp/code", filter="data")
 sys.path.insert(0, "/tmp/code/jevalt/src")
 
-from jevalt.cli import main  # noqa: E402
+from jevalt.cli import main
 
 main(["serve", "--backend", "hf", "--model", args.model, "--device", "cuda", "--host", "0.0.0.0", "--port", str(args.port)])

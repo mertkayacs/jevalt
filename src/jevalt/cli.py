@@ -94,6 +94,49 @@ def read_request(arg: str) -> dict:
     return request
 
 
+def open_jsonl(arg: str):
+    """The `--jsonl` input as a stream of lines: `-` is stdin, anything else a file.
+
+    Exits with one line and code 2 when the file cannot be opened, before the model loads."""
+    if arg == "-":
+        return sys.stdin
+    try:
+        return open(arg, encoding="utf-8")
+    except OSError as exc:
+        print(f"jevalt: cannot read JSON Lines file {arg}: {exc}", file=sys.stderr)
+        raise SystemExit(2) from None
+
+
+def ask_jsonl(engine, lines) -> None:
+    """Answer one request per non-empty line and print one compact JSON response per request, in order.
+
+    A line that cannot be answered stops the batch with its one-based line number, one line on stderr
+    and code 2; the responses to the lines before it are already printed."""
+
+    def stop(number: int, message: str):
+        print(f"jevalt: line {number}: {message}", file=sys.stderr)
+        raise SystemExit(2)
+
+    try:
+        for number, line in enumerate(lines, 1):
+            if not line.strip():
+                continue
+            try:
+                request = json.loads(line)
+            except ValueError as exc:
+                stop(number, f"invalid JSON: {exc}")
+            if not isinstance(request, dict):
+                stop(number, f"the request must be a JSON object, got {type(request).__name__}")
+            try:
+                response = engine.predict(request)
+            except ValueError as exc:  # what the server answers with a 422
+                stop(number, f"invalid request: {exc}")
+            print(json.dumps(response, ensure_ascii=False, separators=(",", ":")), flush=True)
+    except UnicodeDecodeError as exc:
+        print(f"jevalt: the JSON Lines input is not UTF-8: {exc}", file=sys.stderr)
+        raise SystemExit(2) from None
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="jevalt", description="Local decision models with the Jev contract.")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -112,10 +155,23 @@ def main(argv=None):
             s.add_argument("--host", default="127.0.0.1")
             s.add_argument("--port", type=int, default=8000)
         else:
-            s.add_argument("request", help="JSON request, a path to one, or - for stdin")
+            s.add_argument("request", nargs="?", help="JSON request, a path to one, or - for stdin")
+            s.add_argument(
+                "--jsonl",
+                metavar="FILE",
+                help="answer many requests with one model load: one JSON request per line of FILE (- for stdin), "
+                "one compact JSON response per line of output",
+            )
     args = parser.parse_args(argv)
-    # Read the request first: loading the model can mean a 2.7 GB download.
-    request = read_request(args.request) if args.cmd == "ask" else None
+    request = lines = None
+    if args.cmd == "ask":
+        if (args.request is None) == (args.jsonl is None):
+            parser.error("ask takes one request, or --jsonl FILE for many, not both and not neither")
+        # Read the request, or open the batch, first: loading the model can mean a 2.7 GB download.
+        if args.jsonl is None:
+            request = read_request(args.request)
+        else:
+            lines = open_jsonl(args.jsonl)
     engine = load_engine(args)
     if args.cmd == "serve":
         import uvicorn
@@ -123,6 +179,12 @@ def main(argv=None):
         from .server import create_app
 
         uvicorn.run(create_app(engine), host=args.host, port=args.port)
+    elif lines is not None:
+        try:
+            ask_jsonl(engine, lines)
+        finally:
+            if lines is not sys.stdin:
+                lines.close()
     else:
         print(json.dumps(engine.predict(request), ensure_ascii=False, indent=2))
 

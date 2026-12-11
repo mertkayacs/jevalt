@@ -158,7 +158,16 @@ jevalt serve --model mertkayacs/Karar-4B-GGUF --file Karar-4B-Q4_K_M.gguf
 jevalt serve --model mertkayacs/Wahler-4B-GGUF --file Wahler-4B-Q4_K_M.gguf
 ```
 
-To answer one request without a server, run `jevalt ask request.json`. On a GPU, install the `hf` extra and run `jevalt serve --backend hf --model mertkayacs/Deem-4B`. [Run locally](https://mertkayacs.github.io/jevalt/local/) covers memory, speed and TypeSafe's Python SDK.
+To answer one request without a server, run `jevalt ask request.json`. For many requests, `jevalt ask --jsonl requests.jsonl` (or `--jsonl -` for stdin) loads the model once, reads one JSON request per line and prints one compact JSON response per line, in order:
+
+```sh
+jevalt ask --jsonl requests.jsonl > answers.jsonl
+cat requests.jsonl | jevalt ask --jsonl - | jq -c '.answers'
+```
+
+A line that is not a valid request stops the batch with its line number.
+
+On a GPU, install the `hf` extra and run `jevalt serve --backend hf --model mertkayacs/Deem-4B`. [Run locally](https://mertkayacs.github.io/jevalt/local/) covers memory, speed and TypeSafe's Python SDK.
 
 ### Requirements
 

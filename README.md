@@ -70,10 +70,10 @@ Small decision models trip over planted instructions, long policies, negations a
     <td width="50%" valign="top">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/turkish-dark.webp">
-        <img src="docs/assets/readme/turkish-light.webp" alt="Emberwick in Turkish before a storm: the miller Ottilie&#x27;s panel shows Karar-4B choosing to harvest the ripe wheat at 82%, followed by the next options and their probabilities">
+        <img src="docs/assets/readme/turkish-light.webp" alt="Emberwick in English before a storm: the miller Ottilie&#x27;s panel shows Karar-4B choosing to harvest the ripe wheat at 82%, followed by the next options and their probabilities">
       </picture>
-      <h3>Turkish, with Karar-4B</h3>
-      The same village in Turkish. Karar-4B decides, and the panel names the model and shows the leading options with their probabilities.
+      <h3>English, with Karar-4B</h3>
+      The same village in English. Karar-4B decides, and the panel names the model and shows the leading options with their probabilities.
     </td>
     <td width="50%" valign="top">
       <picture>

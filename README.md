@@ -70,10 +70,10 @@ Small decision models trip over planted instructions, long policies, negations a
     <td width="50%" valign="top">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/turkish-dark.webp">
-        <img src="docs/assets/readme/turkish-light.webp" alt="Emberwick in Turkish before a storm: the miller Ottilie&#x27;s panel shows Karar-4B choosing to harvest the ripe wheat at 82%, followed by the next options and their probabilities">
+        <img src="docs/assets/readme/turkish-light.webp" alt="Emberwick in English before a storm: the miller Ottilie&#x27;s panel shows Karar-4B choosing to harvest the ripe wheat at 82%, followed by the next options and their probabilities">
       </picture>
-      <h3>Turkish, with Karar-4B</h3>
-      The same village in Turkish. Karar-4B decides, and the panel names the model and shows the leading options with their probabilities.
+      <h3>English, with Karar-4B</h3>
+      The same village in English. Karar-4B decides, and the panel names the model and shows the leading options with their probabilities.
     </td>
     <td width="50%" valign="top">
       <picture>
@@ -298,6 +298,8 @@ mkdocs build --strict
 Issues and pull requests are welcome. For an unexpected answer, use the Model result question issue form. Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 
 New here? Pick an issue labelled [good first issue](https://github.com/mertkayacs/jevalt/labels/good%20first%20issue) or [help wanted](https://github.com/mertkayacs/jevalt/labels/help%20wanted) and read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+
+To take an issue, comment `/claim` on it. The first claim gets it, you can hold two assigned issues at a time across all of our projects, and you have 48 hours to open a pull request (a draft is fine) before the issue goes back to the pool. Comment `/unclaim` if you can't finish it.
 
 If JevAlt is useful to you, a ⭐ helps other people find it.
 

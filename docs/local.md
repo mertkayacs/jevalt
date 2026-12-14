@@ -52,6 +52,8 @@ With no server at all:
 jevalt ask request.json
 ```
 
+The request can be a path, the JSON itself, or `-` to read it from stdin. It is read and checked before the model loads, so a mistyped path or invalid JSON stops with one line and exit code 2 instead of after the download.
+
 ## Memory and speed
 
 The numbers on the GGUF cards come from the export job on an HF cpu-upgrade machine: peak resident memory of a fresh process serving each file with a 4k context on 4 threads, and seconds per request with 8 threads. Longer contexts cost memory for the eight attention layers only; the other 24 layers keep a fixed-size state.

@@ -40,3 +40,4 @@ nav:
   - Reasoning: reasoning.md
   - Run locally: local.md
   - How it was built: how-it-was-built.md
+hooks: [hooks/new_tab.py]

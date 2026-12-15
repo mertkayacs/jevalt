@@ -19,6 +19,7 @@
   <img alt="Python and llama.cpp" src="https://img.shields.io/badge/Python%20%2B%20llama.cpp-3776AB?style=flat-square&logo=python&logoColor=white">
   <a href="https://huggingface.co/mertkayacs/Deem-4B-GGUF"><img alt="Peak RAM of 3.0 GB for the Q4_K_M build on a CPU" src="https://img.shields.io/badge/peak%20RAM-3.0%20GB-1B1A17?style=flat-square"></a>
   <a href="https://github.com/mertkayacs/jevalt"><img alt="GitHub stars" src="https://img.shields.io/github/stars/mertkayacs/jevalt?style=flat-square&logo=github&color=8A6D3B"></a>
+  <a href="https://github.com/EschatiaLabs/reach-totals"><img alt="Downloads across all platforms" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FEschatiaLabs%2Freach-totals%2Fmain%2Ftotals.json&query=%24.projects.jevalt.downloads&label=downloads&style=flat-square&color=8A6D3B"></a>
 </p>
 
 <p align="center">

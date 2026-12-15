@@ -1,3 +1,6 @@
+import json
+
+import pytest
 from fastapi.testclient import TestClient
 
 from jevalt.engine import DecisionEngine
@@ -21,6 +24,13 @@ def test_validation_error_is_422():
     assert client().post("/v1/systemone", json={"state": "x", "questions": {}}).status_code == 422
     bad = {"state": "x", "questions": {"q": {"type": "choice", "instructions": "?", "criteria": {}}}}
     assert client().post("/v1/systemone", json=bad).status_code == 422
+
+
+@pytest.mark.parametrize("body", [["state"], "state", 1, None])
+def test_non_object_json_is_422(body):
+    r = client().post("/v1/systemone", content=json.dumps(body), headers={"Content-Type": "application/json"})
+    assert r.status_code == 422
+    assert r.json()["detail"] == "body must be a JSON object"
 
 
 def test_non_boolean_abstain_is_422():

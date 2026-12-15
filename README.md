@@ -56,6 +56,14 @@ JevAlt is a set of three open-weights 4B decision models: Deem-4B for English, K
 
 ---
 
+## Sponsors
+
+Want to support us? For sponsorship inquiries: **[founders@eschatialabs.com](mailto:founders@eschatialabs.com?subject=Sponsorship%20inquiry%3A%20JevAlt)**
+
+We need your support to share this work with the world. We also accept GPU sponsorships.
+
+<a href="mailto:founders@eschatialabs.com?subject=Sponsorship%20inquiry%3A%20JevAlt"><img src="https://raw.githubusercontent.com/EschatiaLabs/.github/main/assets/sponsor/your-logo-en.svg" alt="Your logo here" width="240" height="80"></a>
+
 ## Why JevAlt
 
 Small decision models trip over planted instructions, long policies, negations and missing facts; JevAlt trains on each one and publishes the results.
@@ -320,3 +328,7 @@ Code and weights: [Apache-2.0](LICENSE). JevAlt starts from Intern-Decision-4B, 
 **More from [Mert Kaya](https://mertkayacs.com/?utm_source=github&utm_medium=readme&utm_campaign=jevalt-repo&utm_content=more-from) and [Eschatia Labs](https://eschatialabs.com/?utm_source=github&utm_medium=readme&utm_campaign=jevalt-repo&utm_content=more-from):** [Deixis](https://github.com/EschatiaLabs/Deixis), [ReevesAgents](https://github.com/mertkayacs/reevesagents), [xdfdet](https://github.com/mertkayacs/xdfdet), [postkitty](https://github.com/mertkayacs/postkitty), [Ultra Mod](https://github.com/mertkayacs/ultramod).
 
 [![views](https://hits.sh/github.com/mertkayacs/jevalt.svg?view=today-total&style=flat-square&label=views&color=9A3B2E&labelColor=1B1A17)](https://jevalt.mertkayacs.com/?utm_source=github&utm_medium=readme&utm_campaign=jevalt-repo&utm_content=views-badge)
+
+---
+
+<sub>Like this project? [Become a sponsor](mailto:founders@eschatialabs.com?subject=Sponsorship%20inquiry%3A%20JevAlt) and see your company or product here.</sub>

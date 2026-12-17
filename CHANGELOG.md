@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.3.0](https://github.com/mertkayacs/jevalt/compare/v0.2.0...v0.3.0) (2026-12-17)
+
+
+### Features
+
+* **cli:** add JSON Lines batch input to ask ([#30](https://github.com/mertkayacs/jevalt/issues/30)) ([338ac12](https://github.com/mertkayacs/jevalt/commit/338ac12ea7278f092794cd5128388ab931f31dc8)), closes [#27](https://github.com/mertkayacs/jevalt/issues/27)
+
+
+### Bug Fixes
+
+* **server:** reject non-object JSON bodies ([#24](https://github.com/mertkayacs/jevalt/issues/24)) ([f40666f](https://github.com/mertkayacs/jevalt/commit/f40666f7a2c73ca9f9e8b7a0b33ae3fa1f33c4cb))
+
+
+### Documentation
+
+* **readme:** add a live downloads badge from the reach-totals feed ([#34](https://github.com/mertkayacs/jevalt/issues/34)) ([25df031](https://github.com/mertkayacs/jevalt/commit/25df0317bf4e01d1996d9b46fdb8d890129c2f99))
+* **readme:** add sponsorship section ([6cd3ce5](https://github.com/mertkayacs/jevalt/commit/6cd3ce502241633d1fa4693922538f1e3cf4c31a))
+* **readme:** break downloads down by platform ([#35](https://github.com/mertkayacs/jevalt/issues/35)) ([fdbd62e](https://github.com/mertkayacs/jevalt/commit/fdbd62e9b3fd66309794aedfbb83d8b504aeb831))
+* **readme:** describe the lab as an international lab based in Türkiye ([82061ec](https://github.com/mertkayacs/jevalt/commit/82061ec57f5ae0789f1726630661f1a8f83b5e3d))
+* **readme:** keep the downloads total next to the stars badge ([#36](https://github.com/mertkayacs/jevalt/issues/36)) ([0d5e694](https://github.com/mertkayacs/jevalt/commit/0d5e6949c53c953a7dce1559c137a9092108bba9))
+* **readme:** say the lab is based in Türkiye ([33eddb9](https://github.com/mertkayacs/jevalt/commit/33eddb9fb9ec973175916b5c33a871d423c53c70))
+* **readme:** shorten sponsorship note ([4eb848f](https://github.com/mertkayacs/jevalt/commit/4eb848f5e6e063b3daf74791e5e94f2edeab7a89))
+* **site:** open links that leave the documentation in a new tab ([#31](https://github.com/mertkayacs/jevalt/issues/31)) ([334cb69](https://github.com/mertkayacs/jevalt/commit/334cb69242ce220869d54f7777606ac24ad50401))
+
 ## [0.2.0](https://github.com/mertkayacs/jevalt/compare/v0.1.0...v0.2.0) (2026-12-14)
 
 

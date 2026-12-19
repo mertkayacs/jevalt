@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.1](https://github.com/mertkayacs/jevalt/compare/v0.3.0...v0.3.1) (2026-12-19)
+
+
+### Documentation
+
+* **api:** document timing_ms, reasoning_mode and reasoned_fields ([#45](https://github.com/mertkayacs/jevalt/issues/45)) ([bfab1eb](https://github.com/mertkayacs/jevalt/commit/bfab1eb5d92e84149c7712c91d4239d57d2c96a2))
+* **contributing:** welcome big pull requests ([0b6efce](https://github.com/mertkayacs/jevalt/commit/0b6efceff9dc707981370b0aa2de07c09ffd26e5))
+
 ## [0.3.0](https://github.com/mertkayacs/jevalt/compare/v0.2.0...v0.3.0) (2026-12-17)
 
 

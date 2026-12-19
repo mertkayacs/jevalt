@@ -103,3 +103,33 @@ def test_a_value_that_is_not_a_positive_whole_number_stops_before_the_model_load
 def test_a_namespace_without_the_flag_keeps_the_default(stub, local_gguf):
     args = argparse.Namespace(backend="gguf", model=None, file=local_gguf, calibration=None, ctx=8192, threads=None, device=None, mmap=False, no_repack=False)
     assert cli.load_engine(args).max_reasoning_tokens == 256
+
+
+@pytest.mark.parametrize("value", ["0", "65536", "70000", "-1", "abc", ""])
+def test_a_port_out_of_range_stops_before_the_model_loads(stub, local_gguf, capsys, monkeypatch, value):
+    served = {}
+    uvicorn = types.ModuleType("uvicorn")
+    uvicorn.run = lambda app, **kwargs: served.update(kwargs)
+    monkeypatch.setitem(sys.modules, "uvicorn", uvicorn)
+    with pytest.raises(SystemExit) as stopped:
+        cli.main(["serve", "--file", local_gguf, f"--port={value}"])
+    assert stopped.value.code == 2
+    assert stub.loads == []
+    assert served == {}
+    err = capsys.readouterr().err
+    assert "argument --port: expected a port from 1 to 65535" in err
+
+
+@pytest.mark.parametrize("value, expected", [("1", 1), ("8000", 8000), ("65535", 65535)])
+def test_serve_passes_a_valid_port_to_uvicorn(stub, local_gguf, monkeypatch, value, expected):
+    served = {}
+    uvicorn = types.ModuleType("uvicorn")
+    uvicorn.run = lambda app, **kwargs: served.update(kwargs)
+    monkeypatch.setitem(sys.modules, "uvicorn", uvicorn)
+    server = types.ModuleType("jevalt.server")
+    server.create_app = lambda engine: engine
+    monkeypatch.setitem(sys.modules, "jevalt.server", server)
+
+    cli.main(["serve", "--file", local_gguf, "--port", value])
+
+    assert served["port"] == expected

@@ -15,6 +15,7 @@ KARAR = {"temperatures": {"choice": {"tr": 0.8}}}
 class FakeBackend:
     def __init__(self, path, **kwargs):
         self.path = path
+        self.revision = kwargs.get("revision")
 
 
 @pytest.fixture
@@ -28,8 +29,8 @@ def hub(monkeypatch, tmp_path):
         "mertkayacs/Karar-4B": KARAR,
     }
 
-    def hf_hub_download(repo, filename):
-        calls.append((repo, filename))
+    def hf_hub_download(repo, filename, revision=None):
+        calls.append((repo, filename, revision))
         target = tmp_path / "hub" / repo.replace("/", "--") / filename
         target.parent.mkdir(parents=True, exist_ok=True)
         if filename == "calibration.json":
@@ -105,7 +106,7 @@ def test_local_file_with_explicit_model_uses_that_repos_calibration(hub, local_g
 
     assert loaded.calibration == KARAR
     assert loaded.model == "Karar-4B"
-    assert hub == [("mertkayacs/Karar-4B-GGUF", "calibration.json")]
+    assert hub == [("mertkayacs/Karar-4B-GGUF", "calibration.json", None)]
     assert "uncalibrated" not in capsys.readouterr().err
 
 
@@ -113,13 +114,13 @@ def test_explicit_default_model_with_a_local_file_still_downloads_its_calibratio
     loaded = engine("--file", local_gguf, "--model", cli.DEFAULT_REPO)
 
     assert loaded.calibration == DEEM
-    assert hub == [(cli.DEFAULT_REPO, "calibration.json")]
+    assert hub == [(cli.DEFAULT_REPO, "calibration.json", None)]
 
 
 def test_hub_download_without_options_behaves_as_before(hub, capsys):
     loaded = engine()
 
-    assert hub == [(cli.DEFAULT_REPO, cli.DEFAULT_FILE), (cli.DEFAULT_REPO, "calibration.json")]
+    assert hub == [(cli.DEFAULT_REPO, cli.DEFAULT_FILE, None), (cli.DEFAULT_REPO, "calibration.json", None)]
     assert loaded.calibration == DEEM
     assert loaded.model == "Deem-4B"
     assert "uncalibrated" not in capsys.readouterr().err
@@ -136,7 +137,8 @@ def test_hf_loads_model_and_calibration_from_the_same_repo(hub, options, repo, c
     loaded = engine("--backend", "hf", *options)
 
     assert loaded.backend.path == repo
-    assert hub == [(repo, "calibration.json")]
+    assert loaded.backend.revision is None
+    assert hub == [(repo, "calibration.json", None)]
     assert loaded.calibration == calibration
 
 
@@ -167,7 +169,7 @@ def test_calibration_option_overrides_the_hub_calibration(hub, tmp_path):
     loaded = engine("--calibration", str(calibration))
 
     assert loaded.calibration == KARAR
-    assert hub == [(cli.DEFAULT_REPO, cli.DEFAULT_FILE)]
+    assert hub == [(cli.DEFAULT_REPO, cli.DEFAULT_FILE, None)]
 
 
 @pytest.mark.parametrize("content", [None, "{ not json", "[1, 2]"])
@@ -180,3 +182,29 @@ def test_unreadable_calibration_file_stops_with_a_plain_message(hub, local_gguf,
         engine("--file", local_gguf, "--calibration", str(calibration))
 
     assert "calibration file" in str(stop.value) and str(calibration) in str(stop.value)
+
+
+def test_revision_pins_gguf_and_calibration_downloads(hub):
+    loaded = engine("--revision", "abc123")
+
+    assert hub == [(cli.DEFAULT_REPO, cli.DEFAULT_FILE, "abc123"), (cli.DEFAULT_REPO, "calibration.json", "abc123")]
+    assert loaded.calibration == DEEM
+
+
+def test_revision_pins_hf_backend_and_calibration(hub):
+    loaded = engine("--backend", "hf", "--revision", "v1.0")
+
+    assert loaded.backend.path == cli.DEFAULT_HF_REPO
+    assert loaded.backend.revision == "v1.0"
+    assert hub == [(cli.DEFAULT_HF_REPO, "calibration.json", "v1.0")]
+    assert loaded.calibration == DEEM
+
+
+def test_local_file_with_calibration_and_revision_makes_no_hub_calls(hub, local_gguf, tmp_path):
+    calibration = tmp_path / "karar-calibration.json"
+    calibration.write_text(json.dumps(KARAR))
+
+    loaded = engine("--file", local_gguf, "--calibration", str(calibration), "--revision", "abc123")
+
+    assert loaded.calibration == KARAR
+    assert hub == []

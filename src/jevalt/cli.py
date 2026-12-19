@@ -31,6 +31,7 @@ def load_engine(args):
 
     # --model has no argparse default, so "not given" can be told from "given".
     repo = args.model or (DEFAULT_HF_REPO if args.backend == "hf" else DEFAULT_REPO)
+    revision = getattr(args, "revision", None)
     local_file = args.backend == "gguf" and os.path.exists(args.file)
     if args.backend == "gguf":
         from .backends.llamacpp import LlamaCppBackend
@@ -40,12 +41,12 @@ def load_engine(args):
         else:
             from huggingface_hub import hf_hub_download
 
-            path = hf_hub_download(repo, args.file)
+            path = hf_hub_download(repo, args.file, revision=revision)
         backend = LlamaCppBackend(path, n_ctx=args.ctx, n_threads=args.threads, mmap=bool(args.mmap), repack=not args.no_repack)
     else:
         from .backends.hf import HFBackend
 
-        backend = HFBackend(repo, device=args.device)
+        backend = HFBackend(repo, device=args.device, revision=revision)
     calibration = {}
     if args.calibration:
         try:
@@ -67,7 +68,7 @@ def load_engine(args):
         try:
             from huggingface_hub import hf_hub_download
 
-            with open(hf_hub_download(repo, "calibration.json")) as fh:
+            with open(hf_hub_download(repo, "calibration.json", revision=revision)) as fh:
                 calibration = json.load(fh)
         except Exception:  # noqa: BLE001, a checkpoint without calibration still works (T=1)
             print("no calibration.json found; probabilities are uncalibrated", file=sys.stderr)
@@ -166,6 +167,7 @@ def main(argv=None):
             help=f"Hub repo (defaults to {DEFAULT_REPO} for gguf and {DEFAULT_HF_REPO} for hf)",
         )
         s.add_argument("--file", default=DEFAULT_FILE, help="GGUF file name in the repo, or a local path")
+        s.add_argument("--revision", default=None, metavar="REV", help="Hub branch, tag or commit to download from")
         s.add_argument("--calibration", default=None, metavar="PATH", help="local calibration.json to use instead of the repo's")
         s.add_argument("--ctx", type=int, default=8192)
         s.add_argument("--threads", type=int, default=None)

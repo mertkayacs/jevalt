@@ -19,9 +19,14 @@ class FakeBackend:
 
 @pytest.fixture
 def hub(monkeypatch, tmp_path):
-    """Fake `huggingface_hub` and llama.cpp backend; records every download."""
+    """Fake `huggingface_hub` and both backends, recording every download."""
     calls = []
-    repos = {"mertkayacs/Deem-4B-GGUF": DEEM, "mertkayacs/Karar-4B-GGUF": KARAR}
+    repos = {
+        "mertkayacs/Deem-4B-GGUF": DEEM,
+        "mertkayacs/Karar-4B-GGUF": KARAR,
+        "mertkayacs/Deem-4B": DEEM,
+        "mertkayacs/Karar-4B": KARAR,
+    }
 
     def hf_hub_download(repo, filename):
         calls.append((repo, filename))
@@ -41,6 +46,9 @@ def hub(monkeypatch, tmp_path):
     fake_backend = types.ModuleType("jevalt.backends.llamacpp")
     fake_backend.LlamaCppBackend = FakeBackend
     monkeypatch.setitem(sys.modules, "jevalt.backends.llamacpp", fake_backend)
+    fake_hf = types.ModuleType("jevalt.backends.hf")
+    fake_hf.HFBackend = FakeBackend
+    monkeypatch.setitem(sys.modules, "jevalt.backends.hf", fake_hf)
     return calls
 
 
@@ -115,6 +123,33 @@ def test_hub_download_without_options_behaves_as_before(hub, capsys):
     assert loaded.calibration == DEEM
     assert loaded.model == "Deem-4B"
     assert "uncalibrated" not in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "options, repo, calibration",
+    [
+        ([], "mertkayacs/Deem-4B", DEEM),
+        (["--model", "mertkayacs/Karar-4B"], "mertkayacs/Karar-4B", KARAR),
+    ],
+)
+def test_hf_loads_model_and_calibration_from_the_same_repo(hub, options, repo, calibration):
+    loaded = engine("--backend", "hf", *options)
+
+    assert loaded.backend.path == repo
+    assert hub == [(repo, "calibration.json")]
+    assert loaded.calibration == calibration
+
+
+@pytest.mark.parametrize("command", ["ask", "serve"])
+def test_model_help_names_each_backend_default(command, capsys, monkeypatch):
+    monkeypatch.setenv("COLUMNS", "100")
+    with pytest.raises(SystemExit) as stop:
+        cli.main([command, "--help"])
+
+    assert stop.value.code == 0
+    help_text = " ".join(capsys.readouterr().out.split())
+    assert "mertkayacs/Deem-4B-GGUF for gguf" in help_text
+    assert "mertkayacs/Deem-4B for hf" in help_text
 
 
 def test_hub_repo_without_calibration_still_loads(hub, capsys):

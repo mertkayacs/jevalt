@@ -64,6 +64,8 @@ Tips:
 - Fewer, focused fields in `state` make decisions faster and more accurate.
 - On a GPU, `pip install "jevalt[hf] @ git+https://github.com/mertkayacs/jevalt"` and `jevalt serve --backend hf --model mertkayacs/Deem-4B`.
 
+You can omit `--model` in the GPU example. Both `serve --backend hf` and `ask --backend hf` use `mertkayacs/Deem-4B` for the model and its calibration by default.
+
 ## Memory tuning
 
 By default JevAlt loads weights into RAM (`load_mode=NONE`) instead of memory-mapping the file. llama.cpp repacks the Q4_K weights into its own CPU layout; with a memory-mapped file the mapped pages stay resident next to that copy. Loading without mmap keeps one copy, so the start checkpoint's Q4_K_M build peaked at 3.0 GB instead of 4.6 GB with identical answers and the same speed (HF cpu-upgrade, 4k context, 4 threads). Released model cards are re-measured with the same setting.

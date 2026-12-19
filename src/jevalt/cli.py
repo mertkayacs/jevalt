@@ -8,6 +8,7 @@ import os
 import sys
 
 DEFAULT_REPO = "mertkayacs/Deem-4B-GGUF"
+DEFAULT_HF_REPO = "mertkayacs/Deem-4B"
 DEFAULT_FILE = "Deem-4B-Q4_K_M.gguf"
 
 
@@ -29,7 +30,7 @@ def load_engine(args):
     from .engine import DecisionEngine
 
     # --model has no argparse default, so "not given" can be told from "given".
-    repo = args.model or DEFAULT_REPO
+    repo = args.model or (DEFAULT_HF_REPO if args.backend == "hf" else DEFAULT_REPO)
     local_file = args.backend == "gguf" and os.path.exists(args.file)
     if args.backend == "gguf":
         from .backends.llamacpp import LlamaCppBackend
@@ -159,7 +160,11 @@ def main(argv=None):
     for name in ("serve", "ask"):
         s = sub.add_parser(name)
         s.add_argument("--backend", choices=["gguf", "hf"], default="gguf")
-        s.add_argument("--model", default=None, help=f"Hub repo (GGUF repo for --backend gguf); default {DEFAULT_REPO}")
+        s.add_argument(
+            "--model",
+            default=None,
+            help=f"Hub repo (defaults to {DEFAULT_REPO} for gguf and {DEFAULT_HF_REPO} for hf)",
+        )
         s.add_argument("--file", default=DEFAULT_FILE, help="GGUF file name in the repo, or a local path")
         s.add_argument("--calibration", default=None, metavar="PATH", help="local calibration.json to use instead of the repo's")
         s.add_argument("--ctx", type=int, default=8192)

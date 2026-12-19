@@ -1,6 +1,6 @@
 # Contributing to JevAlt
 
-Thanks for helping. Keep changes small, tested and easy to review. For a surprising model answer, use the Model result question form instead of a bug report.
+Thanks for helping. Pull requests of any size are welcome, from a one-line fix to a whole feature. Keep them tested and easy to review. For a surprising model answer, use the Model result question form instead of a bug report.
 
 ## Find something to work on
 

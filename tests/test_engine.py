@@ -130,3 +130,10 @@ def test_named_score_levels_count_by_position():
     assert stage["legend"] == {"niedrig": "low", "mittel": "mid", "hoch": "high"}
     assert math.isclose(stage["score"], sum(i * stage["probabilities"][k] for i, k in enumerate(("niedrig", "mittel", "hoch"))))
     assert math.isclose(stage["score"], anger["score"])  # same logits, same positions
+
+def test_default_response_includes_timing_and_omits_reasoned_fields():
+    out = DecisionEngine(StubBackend(), model="jevalt-test").predict(REQUEST)
+    assert isinstance(out["timing_ms"], float)
+    assert out["timing_ms"] >= 0
+    assert "reasoning_mode" not in out
+    assert "reasoned_fields" not in out

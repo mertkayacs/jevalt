@@ -65,7 +65,41 @@ All optional. Leave them out and the response has exactly Jev's shape.
     "urgency": {"type": "score", "score": 1.4, "legend": {"0": "Can wait", "1": "Today", "2": "Now"}, "probabilities": {"0": 0.05, "1": 0.5, "2": 0.45}, "confidence": 0.25},
     "refund": {"type": "noul", "noul": 0.97}
   },
-  "usage": {"input_tokens": 212, "output_tokens": 3}
+  "usage": {"input_tokens": 212, "output_tokens": 3},
+  "timing_ms": 42.3
+}
+```
+
+| Field | Type | When present | Notes |
+|---|---|---|---|
+| `model` | string | Always | Name of the model that answered. |
+| `answers` | map of id to answer | Always | Answers keyed by the request's question ids. |
+| `usage` | object | Always | `input_tokens` for the compiled prompt; `output_tokens` counts one token per answer plus the reasoning trace tokens when reasoning runs. |
+| `timing_ms` | number | Always | Time of the whole decision in milliseconds, rounded to one decimal. |
+| `reasoning_mode` | string | When `reasoning` is `"on"` or `"auto"` | The reasoning mode used (`"on"` or `"auto"`). |
+| `reasoned_fields` | array of strings | When `reasoning` is `"on"` or `"auto"` | Question ids that were re-scored with a reasoning trace (all fields for `"on"`, only uncertain fields for `"auto"`, or `[]` if none were uncertain). |
+
+With `"reasoning": "auto"`, only uncertain answers are re-scored and carry `reasoning`:
+
+```json
+{
+  "model": "Deem-4B",
+  "answers": {
+    "team": {"type": "choice", "choice": "billing", "probabilities": {"billing": 0.93, "technical": 0.07}, "confidence": 0.86},
+    "urgency": {
+      "type": "score",
+      "score": 1.1,
+      "legend": {"0": "Can wait", "1": "Today", "2": "Now"},
+      "probabilities": {"0": 0.02, "1": 0.86, "2": 0.12},
+      "confidence": 0.79,
+      "reasoning": "The customer asks for the duplicate charge to be refunded today, so urgency is Today."
+    },
+    "refund": {"type": "noul", "noul": 0.97}
+  },
+  "usage": {"input_tokens": 212, "output_tokens": 21},
+  "reasoning_mode": "auto",
+  "reasoned_fields": ["urgency"],
+  "timing_ms": 118.4
 }
 ```
 

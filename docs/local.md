@@ -16,6 +16,12 @@ jevalt serve --model mertkayacs/Deem-4B-GGUF --file Deem-4B-Q4_K_M.gguf
 
 `jevalt serve` downloads the file once, loads it with llama.cpp and listens on `http://127.0.0.1:8000`. Use `--model mertkayacs/Karar-4B-GGUF --file Karar-4B-Q4_K_M.gguf` for Turkish or `--model mertkayacs/Wahler-4B-GGUF --file Wahler-4B-Q4_K_M.gguf` for German.
 
+Pass `--revision` with a branch, tag or commit to pin the model and its `calibration.json`:
+
+```bash
+jevalt serve --model mertkayacs/Deem-4B-GGUF --file Deem-4B-Q4_K_M.gguf --revision <commit>
+```
+
 `--file` also takes a path to a GGUF file you already have. A local file does not say which repo it came from, so pass the matching temperatures yourself with `--calibration`, or name the repo with `--model` to download its `calibration.json`:
 
 ```bash

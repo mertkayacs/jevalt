@@ -198,6 +198,11 @@ def main(argv=None):
         else:
             s.add_argument("request", nargs="?", help="JSON request, a path to one, or - for stdin")
             s.add_argument(
+                "--compact",
+                action="store_true",
+                help="print the single response as one compact JSON line",
+            )
+            s.add_argument(
                 "--jsonl",
                 metavar="FILE",
                 help="answer many requests with one model load: one JSON request per line of FILE (- for stdin), "
@@ -227,7 +232,11 @@ def main(argv=None):
             if lines is not sys.stdin:
                 lines.close()
     else:
-        print(json.dumps(engine.predict(request), ensure_ascii=False, indent=2))
+        response = engine.predict(request)
+        if args.compact:
+            print(json.dumps(response, ensure_ascii=False, separators=(",", ":")))
+        else:
+            print(json.dumps(response, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

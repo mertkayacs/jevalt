@@ -52,6 +52,12 @@ With no server at all:
 jevalt ask request.json
 ```
 
+For a shell pipeline, `--compact` writes the same response as one JSON line instead of indented output:
+
+```bash
+jevalt ask --compact request.json | jq -r '.answers'
+```
+
 The request can be a path, the JSON itself, or `-` to read it from stdin. It is read and checked before the model loads, so a mistyped path or invalid JSON stops with one line and exit code 2 instead of after the download.
 
 ## Memory and speed

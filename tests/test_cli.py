@@ -114,3 +114,25 @@ def test_valid_inline_json(engine, capsys):
     cli.main(["ask", json.dumps(REQUEST)])
 
     assert engine.requests == [REQUEST] and engine.loads == 1
+
+
+def test_compact_prints_one_json_line(engine, capsys):
+    cli.main(["ask", "--compact", json.dumps(REQUEST)])
+
+    out = capsys.readouterr().out
+    assert out == '{"model":"fake","answers":{}}\n'
+
+
+def test_compact_keeps_non_ascii_unescaped(engine, capsys, monkeypatch):
+    monkeypatch.setattr(engine, "predict", lambda request: {"echo": "ünïcode"})
+
+    cli.main(["ask", "--compact", json.dumps(REQUEST)])
+
+    assert capsys.readouterr().out == '{"echo":"ünïcode"}\n'
+
+
+def test_default_output_stays_indented(engine, capsys):
+    cli.main(["ask", json.dumps(REQUEST)])
+
+    expected = json.dumps({"model": "fake", "answers": {}}, ensure_ascii=False, indent=2) + "\n"
+    assert capsys.readouterr().out == expected

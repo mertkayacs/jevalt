@@ -26,6 +26,17 @@ def positive_int(value: str) -> int:
     return number
 
 
+def tcp_port(value: str) -> int:
+    """argparse type: a TCP port from 1 to 65535, refused while the arguments are parsed."""
+    try:
+        number = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"expected a port from 1 to 65535, got {value!r}") from None
+    if not 1 <= number <= 65535:
+        raise argparse.ArgumentTypeError(f"expected a port from 1 to 65535, got {value!r}")
+    return number
+
+
 def load_engine(args):
     from .engine import DecisionEngine
 
@@ -181,7 +192,7 @@ def main(argv=None):
         )
         if name == "serve":
             s.add_argument("--host", default="127.0.0.1")
-            s.add_argument("--port", type=int, default=8000)
+            s.add_argument("--port", type=tcp_port, default=8000)
         else:
             s.add_argument("request", nargs="?", help="JSON request, a path to one, or - for stdin")
             s.add_argument(

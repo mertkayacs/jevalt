@@ -128,8 +128,8 @@ Small decision models trip over planted instructions, long policies, negations a
 
 **Answers**
 
-- Question types: `choice` (up to 62 options), `score` (2 to 10 ordered levels) and `noul` (the probability of yes).
-- Optional extensions: `abstain: true` adds an `unknown` option, `coverage` returns an answer set at 80, 90 or 95%, and `reasoning` (off, on or auto) writes a short trace of at most 256 tokens before the decision.
+- Question types: `choice` (up to 62 options, or 61 supplied options with `abstain: true`, since `unknown` takes one slot), `score` (2 to 10 ordered levels) and `noul` (the probability of yes).
+- Optional extensions: `abstain: true` adds an `unknown` option (so a Choice accepts at most 61 supplied options with abstention on), `coverage` returns an answer set at 80, 90 or 95%, and `reasoning` (off, on or auto) writes a short trace of at most 256 tokens before the decision.
 - Choice and Score answers carry a probability per option and a confidence value, a Noul answer is the probability of yes, and one request can ask several questions.
 
 **Server and command line**

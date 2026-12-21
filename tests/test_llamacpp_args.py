@@ -1,4 +1,4 @@
-"""Test LlamaCppBackend mmap and repack args with a fake llama_cpp module."""
+"""Test LlamaCppBackend runtime settings with a fake llama_cpp module."""
 
 import ctypes
 import sys
@@ -47,7 +47,12 @@ def make_fake_llama_cpp(*, with_load_mode=True, with_use_extra_bufts=True):
     mod.llama_model_default_params = llama_model_default_params
     mod.llama_model_load_from_file = lambda path, mparams: 1
     mod.llama_context_default_params = lambda: FakeCparams()
-    mod.llama_init_from_model = lambda model, cparams: 1
+
+    def llama_init_from_model(model, cparams):
+        captured["cparams"] = cparams
+        return 1
+
+    mod.llama_init_from_model = llama_init_from_model
     mod.llama_model_get_vocab = lambda model: 1
     mod.llama_vocab_n_tokens = lambda vocab: 128
     mod.llama_tokenize = lambda vocab, data, n, buf, cap, add_special, parse_special: 1
@@ -78,6 +83,15 @@ def fake_llama_no_attrs(monkeypatch):
     mod, captured = make_fake_llama_cpp(with_load_mode=False, with_use_extra_bufts=False)
     monkeypatch.setitem(sys.modules, "llama_cpp", mod)
     return captured
+
+
+def test_batch_size_and_gpu_layers(fake_llama):
+    from jevalt.backends.llamacpp import LlamaCppBackend
+
+    LlamaCppBackend("/fake.gguf", n_batch=128, n_gpu_layers=8)
+    assert fake_llama["cparams"].n_batch == 128
+    assert fake_llama["cparams"].n_ubatch == 128
+    assert fake_llama["mparams"].n_gpu_layers == 8
 
 
 def test_mmap_false_sets_none(fake_llama):

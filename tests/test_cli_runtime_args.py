@@ -1,4 +1,4 @@
-"""`--max-reasoning-tokens` reaches the engine, and a bad value stops before a model loads."""
+"""Runtime options reach the engine and invalid values stop before a model loads."""
 
 import argparse
 import sys
@@ -39,6 +39,7 @@ def stub(monkeypatch):
     real = cli.load_engine
 
     def fake_backend(*args, **kwargs):
+        backend.options = kwargs
         return backend
 
     def load_engine(args):
@@ -58,6 +59,39 @@ def local_gguf(tmp_path):
     path = tmp_path / "model.gguf"
     path.write_bytes(b"GGUF")
     return str(path)
+
+
+@pytest.mark.parametrize("command", ["ask", "serve"])
+@pytest.mark.parametrize("flags, batch, layers", [
+    ([], 512, 0),
+    (["--batch-size", "1", "--gpu-layers", "0"], 1, 0),
+    (["--batch-size", "128", "--gpu-layers", "8"], 128, 8),
+])
+def test_gguf_options(stub, local_gguf, monkeypatch, command, flags, batch, layers):
+    monkeypatch.setitem(sys.modules, "uvicorn", types.SimpleNamespace(run=lambda *a, **kw: None))
+    monkeypatch.setitem(sys.modules, "jevalt.server", types.SimpleNamespace(create_app=lambda engine: engine))
+    argv = [command, "--file", local_gguf, *flags]
+    if command == "ask":
+        argv.append(REQUEST)
+    cli.main(argv)
+    assert stub.options["n_batch"] == batch
+    assert stub.options["n_gpu_layers"] == layers
+
+
+@pytest.mark.parametrize("command", ["ask", "serve"])
+@pytest.mark.parametrize("flag, value", [
+    ("--batch-size", "0"), ("--batch-size", "-1"), ("--batch-size", "1.5"),
+    ("--gpu-layers", "-1"), ("--gpu-layers", "many"),
+])
+def test_invalid_gguf_options_stop_before_load(stub, local_gguf, capsys, command, flag, value):
+    argv = [command, "--file", local_gguf, flag, value]
+    if command == "ask":
+        argv.append(REQUEST)
+    with pytest.raises(SystemExit) as stopped:
+        cli.main(argv)
+    assert stopped.value.code == 2
+    assert stub.loads == []
+    assert f"argument {flag}: expected" in capsys.readouterr().err
 
 
 def test_the_default_is_256(stub, local_gguf, capsys):

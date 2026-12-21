@@ -116,7 +116,7 @@ class DecisionEngine:
                     answer["legend"] = {v: (criteria[int(v)] if isinstance(criteria, list) else criteria[v]) for v in levels}
                 if UNKNOWN in table:
                     answer["unknown"] = table[UNKNOWN]
-                if coverage:
+                if coverage is not None:
                     result = self.conformal_set(field.kind, lang, table, coverage)
                     if result is not None:
                         answer["set"], answer["coverage"] = result

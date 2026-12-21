@@ -1,5 +1,9 @@
+import asyncio
 import json
+import threading
+import time
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
@@ -56,3 +60,44 @@ def test_bearer_key_enforced():
 def test_private_network_preflight():
     r = client().options("/v1/systemone", headers={"Origin": "https://jevoss.mertkayacs.com", "Access-Control-Request-Method": "POST", "Access-Control-Request-Private-Network": "true"})
     assert r.headers.get("access-control-allow-private-network") == "true"
+
+
+class BlockingEngine:
+    """Engine whose decode waits for `release`, and which records overlapping decodes."""
+
+    model = "JevAlt-test"
+    backend = StubBackend()
+
+    def __init__(self):
+        self.started, self.release = threading.Event(), threading.Event()
+        self.active = self.most_active = 0
+
+    def predict(self, body):
+        self.active += 1
+        self.most_active = max(self.most_active, self.active)
+        self.started.set()
+        released = self.release.wait(2)
+        self.release.set()  # after one timeout, let the other decodes through
+        time.sleep(0.05)
+        self.active -= 1
+        return {"released": released}
+
+
+def test_health_responds_and_decodes_do_not_overlap():
+    engine = BlockingEngine()
+
+    async def run():
+        transport = httpx.ASGITransport(app=create_app(engine))
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as c:
+            # More requests than the framework's shared thread pool has threads.
+            decodes = [asyncio.create_task(c.post("/v1/systemone", json=REQUEST)) for _ in range(45)]
+            assert await asyncio.to_thread(engine.started.wait, 2)
+            health = await asyncio.wait_for(c.get("/health"), 1)
+            waiting = not any(d.done() for d in decodes)
+            engine.release.set()
+            return health, waiting, await asyncio.gather(*decodes)
+
+    health, waiting, answers = asyncio.run(run())
+    assert health.status_code == 200 and waiting
+    assert all(a.json() == {"released": True} for a in answers)
+    assert engine.most_active == 1

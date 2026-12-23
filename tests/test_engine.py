@@ -138,6 +138,23 @@ def test_unfitted_coverage_still_rounds_up():
     assert "coverage" not in engine.predict({**REQUEST, "coverage": None})["answers"]["team"]
 
 
+def test_zero_coverage_returns_set_and_coverage():
+    cal = {"conformal": {"choice": {"0.8": 0.5, "0.9": 0.9}}}
+    engine = DecisionEngine(StubBackend(), model="m", calibration=cal)
+    team = engine.predict({**REQUEST, "coverage": 0})["answers"]["team"]
+    assert team["coverage"] == 0.8  # smallest fitted level at or above zero
+    assert team["set"] and team["set"][0] == team["choice"]
+
+def test_zero_coverage_without_calibration_reports_null():
+    team = DecisionEngine(StubBackend(), model="m").predict({**REQUEST, "coverage": 0})["answers"]["team"]
+    assert team["coverage"] is None and "set" not in team
+
+
+def test_omitted_coverage_adds_no_fields():
+    team = DecisionEngine(StubBackend(), model="m").predict(REQUEST)["answers"]["team"]
+    assert "coverage" not in team and "set" not in team
+
+
 def test_named_score_levels_count_by_position():
     named = {**REQUEST, "questions": {"stage": {"type": "score", "instructions": "How far?", "criteria": {"niedrig": "low", "mittel": "mid", "hoch": "high"}}}}
     anger = DecisionEngine(StubBackend(), model="m").predict(REQUEST)["answers"]["anger"]

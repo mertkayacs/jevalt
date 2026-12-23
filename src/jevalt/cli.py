@@ -13,6 +13,19 @@ DEFAULT_FILE = "Deem-4B-Q4_K_M.gguf"
 
 
 DEFAULT_MAX_REASONING_TOKENS = 256
+DEFAULT_BATCH_SIZE = 512
+DEFAULT_GPU_LAYERS = 0
+
+
+def nonnegative_int(value: str) -> int:
+    message = f"expected a non-negative whole number, got {value!r}"
+    try:
+        number = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(message) from None
+    if number < 0:
+        raise argparse.ArgumentTypeError(message)
+    return number
 
 
 def positive_int(value: str) -> int:
@@ -53,7 +66,15 @@ def load_engine(args):
             from huggingface_hub import hf_hub_download
 
             path = hf_hub_download(repo, args.file, revision=revision)
-        backend = LlamaCppBackend(path, n_ctx=args.ctx, n_threads=args.threads, mmap=bool(args.mmap), repack=not args.no_repack)
+        backend = LlamaCppBackend(
+            path,
+            n_ctx=args.ctx,
+            n_threads=args.threads,
+            n_batch=getattr(args, "batch_size", DEFAULT_BATCH_SIZE),
+            n_gpu_layers=getattr(args, "gpu_layers", DEFAULT_GPU_LAYERS),
+            mmap=bool(args.mmap),
+            repack=not args.no_repack,
+        )
     else:
         from .backends.hf import HFBackend
 
@@ -182,6 +203,14 @@ def main(argv=None):
         s.add_argument("--calibration", default=None, metavar="PATH", help="local calibration.json to use instead of the repo's")
         s.add_argument("--ctx", type=int, default=8192)
         s.add_argument("--threads", type=int, default=None)
+        s.add_argument(
+            "--batch-size", type=positive_int, default=DEFAULT_BATCH_SIZE, metavar="N",
+            help="maximum tokens per GGUF batch (at least 1, default %(default)s)",
+        )
+        s.add_argument(
+            "--gpu-layers", type=nonnegative_int, default=DEFAULT_GPU_LAYERS, metavar="N",
+            help="GGUF layers to offload to the GPU (default %(default)s for CPU only)",
+        )
         s.add_argument("--device", default=None)
         s.add_argument("--mmap", action="store_true", help="memory-map the GGUF file (lower disk I/O, higher peak RAM on Q4_K_M)")
         s.add_argument("--no-repack", action="store_true", help="disable weight repacking (saves RAM)")

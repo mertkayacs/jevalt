@@ -80,6 +80,11 @@ You can omit `--model` in the GPU example. Both `serve --backend hf` and `ask --
 
 ## Memory tuning
 
+For GGUF models, both `jevalt serve` and `jevalt ask` accept these options together or separately.
+
+- `--batch-size 256` limits each batch to 256 tokens. Use a positive integer (default 512). Smaller batches can reduce memory use.
+- `--gpu-layers 8` offloads eight model layers with a GPU-enabled llama.cpp build. Use a non-negative integer (default 0 for CPU only).
+
 By default JevAlt loads weights into RAM (`load_mode=NONE`) instead of memory-mapping the file. llama.cpp repacks the Q4_K weights into its own CPU layout; with a memory-mapped file the mapped pages stay resident next to that copy. Loading without mmap keeps one copy, so the start checkpoint's Q4_K_M build peaked at 3.0 GB instead of 4.6 GB with identical answers and the same speed (HF cpu-upgrade, 4k context, 4 threads). Released model cards are re-measured with the same setting.
 
 `--mmap` opts into memory-mapping (lower disk I/O, higher peak RAM on Q4_K_M). `--no-repack` disables weight repacking separately.

@@ -4,9 +4,10 @@ Point any TypeSafe client at it by changing the base URL. Extensions are
 optional request fields: `reasoning` ("off" | "on" | "auto"), `abstain`, `language`.
 """
 
+import asyncio
 import os
 import secrets
-import threading
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
@@ -18,7 +19,7 @@ from .engine import DecisionEngine
 
 def create_app(engine: DecisionEngine, *, api_key: str | None = None, release_date: str = "", cors: bool = True):
     app = FastAPI(title="JevAlt", version="0.1.0", docs_url="/docs", redoc_url=None)
-    lock = threading.Lock()  # one decode at a time: backends are not thread safe
+    decoder = ThreadPoolExecutor(max_workers=1)  # one decode at a time: backends are not thread safe
     key = api_key or os.environ.get("JEVALT_API_KEY")
 
     if cors:
@@ -59,8 +60,7 @@ def create_app(engine: DecisionEngine, *, api_key: str | None = None, release_da
         if "state" not in body or not isinstance(body.get("questions"), dict) or not body["questions"]:
             raise HTTPException(422, "request needs `state` and a non-empty `questions` object")
         try:
-            with lock:
-                return JSONResponse(engine.predict(body))
+            return JSONResponse(await asyncio.get_running_loop().run_in_executor(decoder, engine.predict, body))
         except (ValueError, KeyError, TypeError) as err:
             raise HTTPException(422, str(err)) from None
 

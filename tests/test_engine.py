@@ -13,8 +13,10 @@ class StubBackend:
 
     def __init__(self):
         self.reasoning_calls = 0
+        self.logits_calls = 0
 
     def field_logits(self, text: str, compiled: Compiled):
+        self.logits_calls += 1
         boost = 3.0 if "because" in text else 0.0
         return [[1.0 + boost] + [0.0] * (len(f.symbols) - 1) for f in compiled.fields]
 
@@ -77,6 +79,19 @@ def test_reasoning_on_rescoring_uses_trace():
     assert backend.reasoning_calls == 1
     assert out["answers"]["team"]["reasoning"].startswith("The payouts failed")
     assert out["reasoned_fields"] == ["team", "anger", "urgent"]
+
+
+def test_reasoning_on_scores_once():
+    backend = StubBackend()
+    out = DecisionEngine(backend, model="m").predict({**REQUEST, "reasoning": "on"})
+    assert backend.logits_calls == 1
+    assert all("reasoning" in answer for answer in out["answers"].values())
+
+
+def test_reasoning_off_scores_once():
+    backend = StubBackend()
+    DecisionEngine(backend, model="m").predict(REQUEST)
+    assert backend.logits_calls == 1
 
 
 def test_reasoning_auto_only_touches_uncertain_fields():

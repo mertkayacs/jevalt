@@ -147,16 +147,24 @@ class DecisionEngine:
         state_text = request["state"] if isinstance(request.get("state"), str) else str(request.get("state"))
         lang = request.get("language") or detect_language(state_text + " " + str(request.get("questions")))
         compiled = compile_request(request, abstain=abstain, language=lang)
-        answers = self._score(request, compiled, lang)
 
         trace = None
-        redo = list(answers) if mode == "on" else self._uncertain(answers) if mode == "auto" else []
-        if redo:
+        redo: list[str] = []
+        if mode == "on":
+            # Every answer is replaced by the traced pass, so score only once.
             trace = self.backend.continue_reasoning(render(compiled, close=False), self.max_reasoning_tokens).strip()
             thought = compile_request(request, reasoning=trace, abstain=abstain, language=lang)
-            second = self._score(request, thought, lang)
-            for name in redo:
-                answers[name] = {**second[name], "reasoning": trace}
+            answers = {name: {**answer, "reasoning": trace} for name, answer in self._score(request, thought, lang).items()}
+            redo = list(answers)
+        else:
+            answers = self._score(request, compiled, lang)
+            redo = self._uncertain(answers) if mode == "auto" else []
+            if redo:
+                trace = self.backend.continue_reasoning(render(compiled, close=False), self.max_reasoning_tokens).strip()
+                thought = compile_request(request, reasoning=trace, abstain=abstain, language=lang)
+                second = self._score(request, thought, lang)
+                for name in redo:
+                    answers[name] = {**second[name], "reasoning": trace}
 
         text = render(compiled)
         response: dict[str, Any] = {

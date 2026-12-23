@@ -136,3 +136,20 @@ def test_default_output_stays_indented(engine, capsys):
 
     expected = json.dumps({"model": "fake", "answers": {}}, ensure_ascii=False, indent=2) + "\n"
     assert capsys.readouterr().out == expected
+
+
+@pytest.mark.parametrize("extra", [[], ["--compact"]])
+def test_rejected_single_request_reports_one_line(engine, capsys, monkeypatch, extra):
+    def reject(request):
+        raise ValueError("unknown reasoning_mode: 'fast'")
+
+    monkeypatch.setattr(engine, "predict", reject)
+
+    with pytest.raises(SystemExit) as stop:
+        cli.main(["ask", *extra, json.dumps(REQUEST)])
+
+    captured = capsys.readouterr()
+    assert stop.value.code == 2
+    assert captured.err == "jevalt: invalid request: unknown reasoning_mode: 'fast'\n"
+    assert "Traceback" not in captured.err
+    assert captured.out == ""

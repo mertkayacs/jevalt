@@ -232,7 +232,11 @@ def main(argv=None):
             if lines is not sys.stdin:
                 lines.close()
     else:
-        response = engine.predict(request)
+        try:
+            response = engine.predict(request)
+        except ValueError as exc:  # what the server answers with a 422
+            print(f"jevalt: invalid request: {exc}", file=sys.stderr)
+            raise SystemExit(2) from None
         if args.compact:
             print(json.dumps(response, ensure_ascii=False, separators=(",", ":")))
         else:

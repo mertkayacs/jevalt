@@ -7,6 +7,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
+import jevalt
 from jevalt.engine import DecisionEngine
 from jevalt.server import create_app
 
@@ -22,6 +23,12 @@ def test_systemone_roundtrip():
     assert r.status_code == 200
     body = r.json()
     assert body["model"] == "JevAlt-test" and set(body["answers"]) == {"team", "anger", "urgent"}
+
+
+def test_openapi_version_matches_package():
+    r = client().get("/openapi.json")
+    assert r.status_code == 200
+    assert r.json()["info"]["version"] == jevalt.__version__
 
 
 def test_validation_error_is_422():

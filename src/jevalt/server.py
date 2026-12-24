@@ -14,11 +14,12 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from . import __version__
 from .engine import DecisionEngine
 
 
 def create_app(engine: DecisionEngine, *, api_key: str | None = None, release_date: str = "", cors: bool = True):
-    app = FastAPI(title="JevAlt", version="0.1.0", docs_url="/docs", redoc_url=None)
+    app = FastAPI(title="JevAlt", version=__version__, docs_url="/docs", redoc_url=None)
     decoder = ThreadPoolExecutor(max_workers=1)  # one decode at a time: backends are not thread safe
     key = api_key or os.environ.get("JEVALT_API_KEY")
 

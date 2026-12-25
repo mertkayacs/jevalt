@@ -73,6 +73,11 @@ class LlamaCppBackend:
     def piece(self, token: int) -> bytes:
         buf = ctypes.create_string_buffer(64)
         n = self.L.llama_token_to_piece(self.vocab, token, buf, len(buf), 0, True)
+        if n < 0:  # the piece needs -n bytes
+            buf = ctypes.create_string_buffer(-n)
+            n = self.L.llama_token_to_piece(self.vocab, token, buf, len(buf), 0, True)
+            if n < 0:
+                raise RuntimeError(f"could not convert token {token} to text")
         return buf.raw[:n]
 
     def count_tokens(self, text: str) -> int:

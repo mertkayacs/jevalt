@@ -1,5 +1,6 @@
 ---
 description: Install and run JevAlt GGUF models on a local CPU, configure memory use, call the Jev-compatible server and secure exposed endpoints.
+lastmod: 2026-12-25
 ---
 
 # Run it locally

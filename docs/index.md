@@ -1,5 +1,6 @@
 ---
 description: JevAlt provides open decision models for Choice, Score and Noul questions in English, Turkish and German on local CPU servers.
+lastmod: 2026-12-25
 ---
 
 # JevAlt

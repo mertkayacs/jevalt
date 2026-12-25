@@ -1,5 +1,6 @@
 ---
 description: JevAlt reasoning modes add optional short traces, with fitted confidence thresholds that decide when automatic second-pass reasoning runs.
+lastmod: 2026-12-25
 ---
 
 # Reasoning modes

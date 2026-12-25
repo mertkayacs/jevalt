@@ -1,5 +1,6 @@
 ---
 description: JevAlt's Jev-compatible API accepts Choice, Score and Noul questions and supports reasoning, abstention and conformal coverage sets.
+lastmod: 2026-12-25
 ---
 
 # API

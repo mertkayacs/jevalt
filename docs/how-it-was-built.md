@@ -1,5 +1,6 @@
 ---
 description: How JevAlt was trained, calibrated, evaluated and packaged, with dataset sources, benchmark results, memory measurements and release methods.
+lastmod: 2026-12-25
 ---
 
 # How it was built

@@ -7,8 +7,8 @@ import json
 import os
 import sys
 
-DEFAULT_REPO = "mertkayacs/Deem-4B-GGUF"
-DEFAULT_HF_REPO = "mertkayacs/Deem-4B"
+DEFAULT_REPO = "eschatialabs/Deem-4B-GGUF"
+DEFAULT_HF_REPO = "eschatialabs/Deem-4B"
 DEFAULT_FILE = "Deem-4B-Q4_K_M.gguf"
 
 

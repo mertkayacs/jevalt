@@ -12,22 +12,22 @@ pip install "jevalt[serve,gguf] @ git+https://github.com/mertkayacs/jevalt"
 ```
 
 ```bash
-jevalt serve --model mertkayacs/Deem-4B-GGUF --file Deem-4B-Q4_K_M.gguf
+jevalt serve --model eschatialabs/Deem-4B-GGUF --file Deem-4B-Q4_K_M.gguf
 ```
 
-`jevalt serve` downloads the file once, loads it with llama.cpp and listens on `http://127.0.0.1:8000`. Use `--model mertkayacs/Karar-4B-GGUF --file Karar-4B-Q4_K_M.gguf` for Turkish or `--model mertkayacs/Wahler-4B-GGUF --file Wahler-4B-Q4_K_M.gguf` for German.
+`jevalt serve` downloads the file once, loads it with llama.cpp and listens on `http://127.0.0.1:8000`. Use `--model eschatialabs/Karar-4B-GGUF --file Karar-4B-Q4_K_M.gguf` for Turkish or `--model eschatialabs/Wahler-4B-GGUF --file Wahler-4B-Q4_K_M.gguf` for German.
 
 Pass `--revision` with a branch, tag or commit to pin the model and its `calibration.json`:
 
 ```bash
-jevalt serve --model mertkayacs/Deem-4B-GGUF --file Deem-4B-Q4_K_M.gguf --revision <commit>
+jevalt serve --model eschatialabs/Deem-4B-GGUF --file Deem-4B-Q4_K_M.gguf --revision <commit>
 ```
 
 `--file` also takes a path to a GGUF file you already have. A local file does not say which repo it came from, so pass the matching temperatures yourself with `--calibration`, or name the repo with `--model` to download its `calibration.json`:
 
 ```bash
 jevalt serve --file ./Karar-4B-Q4_K_M.gguf --calibration ./calibration.json
-jevalt serve --file ./Karar-4B-Q4_K_M.gguf --model mertkayacs/Karar-4B-GGUF
+jevalt serve --file ./Karar-4B-Q4_K_M.gguf --model eschatialabs/Karar-4B-GGUF
 ```
 
 With neither option, the model runs uncalibrated and `jevalt` says so on stderr.
@@ -75,9 +75,9 @@ Tips:
 
 - `--ctx 4096` is enough for most decisions. Raise it for long documents.
 - Fewer, focused fields in `state` make decisions faster and more accurate.
-- On a GPU, `pip install "jevalt[hf] @ git+https://github.com/mertkayacs/jevalt"` and `jevalt serve --backend hf --model mertkayacs/Deem-4B`.
+- On a GPU, `pip install "jevalt[hf] @ git+https://github.com/mertkayacs/jevalt"` and `jevalt serve --backend hf --model eschatialabs/Deem-4B`.
 
-You can omit `--model` in the GPU example. Both `serve --backend hf` and `ask --backend hf` use `mertkayacs/Deem-4B` for the model and its calibration by default.
+You can omit `--model` in the GPU example. Both `serve --backend hf` and `ask --backend hf` use `eschatialabs/Deem-4B` for the model and its calibration by default.
 
 ## Memory tuning
 

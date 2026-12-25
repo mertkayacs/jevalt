@@ -23,10 +23,10 @@ def hub(monkeypatch, tmp_path):
     """Fake `huggingface_hub` and both backends, recording every download."""
     calls = []
     repos = {
-        "mertkayacs/Deem-4B-GGUF": DEEM,
-        "mertkayacs/Karar-4B-GGUF": KARAR,
-        "mertkayacs/Deem-4B": DEEM,
-        "mertkayacs/Karar-4B": KARAR,
+        "eschatialabs/Deem-4B-GGUF": DEEM,
+        "eschatialabs/Karar-4B-GGUF": KARAR,
+        "eschatialabs/Deem-4B": DEEM,
+        "eschatialabs/Karar-4B": KARAR,
     }
 
     def hf_hub_download(repo, filename, revision=None):
@@ -102,11 +102,11 @@ def test_local_file_with_calibration_option_uses_that_file(hub, local_gguf, tmp_
 
 
 def test_local_file_with_explicit_model_uses_that_repos_calibration(hub, local_gguf, capsys):
-    loaded = engine("--file", local_gguf, "--model", "mertkayacs/Karar-4B-GGUF")
+    loaded = engine("--file", local_gguf, "--model", "eschatialabs/Karar-4B-GGUF")
 
     assert loaded.calibration == KARAR
     assert loaded.model == "Karar-4B"
-    assert hub == [("mertkayacs/Karar-4B-GGUF", "calibration.json", None)]
+    assert hub == [("eschatialabs/Karar-4B-GGUF", "calibration.json", None)]
     assert "uncalibrated" not in capsys.readouterr().err
 
 
@@ -129,8 +129,8 @@ def test_hub_download_without_options_behaves_as_before(hub, capsys):
 @pytest.mark.parametrize(
     "options, repo, calibration",
     [
-        ([], "mertkayacs/Deem-4B", DEEM),
-        (["--model", "mertkayacs/Karar-4B"], "mertkayacs/Karar-4B", KARAR),
+        ([], "eschatialabs/Deem-4B", DEEM),
+        (["--model", "eschatialabs/Karar-4B"], "eschatialabs/Karar-4B", KARAR),
     ],
 )
 def test_hf_loads_model_and_calibration_from_the_same_repo(hub, options, repo, calibration):
@@ -150,8 +150,8 @@ def test_model_help_names_each_backend_default(command, capsys, monkeypatch):
 
     assert stop.value.code == 0
     help_text = " ".join(capsys.readouterr().out.split())
-    assert "mertkayacs/Deem-4B-GGUF for gguf" in help_text
-    assert "mertkayacs/Deem-4B for hf" in help_text
+    assert "eschatialabs/Deem-4B-GGUF for gguf" in help_text
+    assert "eschatialabs/Deem-4B for hf" in help_text
 
 
 def test_hub_repo_without_calibration_still_loads(hub, capsys):
@@ -222,11 +222,11 @@ def test_malformed_hub_calibration_warns_with_the_cause(hub, monkeypatch, capsys
         return path
 
     monkeypatch.setattr(sys.modules["huggingface_hub"], "hf_hub_download", download)
-    loaded = engine("--model", "mertkayacs/Deem-4B-GGUF", "--file", "deem.gguf")
+    loaded = engine("--model", "eschatialabs/Deem-4B-GGUF", "--file", "deem.gguf")
 
     assert loaded.calibration == {}
     err = capsys.readouterr().err
-    assert "mertkayacs/Deem-4B-GGUF" in err and "Expecting property name" in err and "uncalibrated" in err
+    assert "eschatialabs/Deem-4B-GGUF" in err and "Expecting property name" in err and "uncalibrated" in err
 
 
 @pytest.mark.parametrize("command", [["serve"], ["ask", "{}"]])
@@ -245,3 +245,8 @@ def test_model_download_failure_exits_with_one_line(hub, monkeypatch, capsys, co
     assert len(lines) == 1 and lines[0].startswith("jevalt: ")
     assert "someone/Missing-GGUF" in lines[0] and "missing.gguf" in lines[0]
     assert "Repository Not Found" in lines[0] and "Traceback" not in err
+
+
+def test_defaults_point_at_canonical_eschatia_repositories():
+    assert cli.DEFAULT_REPO == "eschatialabs/Deem-4B-GGUF"
+    assert cli.DEFAULT_HF_REPO == "eschatialabs/Deem-4B"

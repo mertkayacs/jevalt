@@ -7,23 +7,23 @@ lastmod: 2026-12-25
 
 JevAlt is a family of open decision models that speak TypeSafe's Jev API. Give it a state and typed questions; it returns a calibrated probability for every option. The Q4_K_M builds run on a CPU in about 3 GB of RAM.
 
-**Open decision models that run on a laptop CPU, built by senior AI researcher and engineer Mert Kaya.** The Q4_K_M builds run in about **3 GB of RAM**. On held-out English decisions, **Deem-4B answers 94.7% correctly against Kev-4B's 84.7%** ([measured results](https://huggingface.co/datasets/mertkayacs/jevalt-bench/tree/main/results/comparison)).
+**Open decision models that run on a laptop CPU, built by senior AI researcher and engineer Mert Kaya.** The Q4_K_M builds run in about **3 GB of RAM**. On held-out English decisions, **Deem-4B answers 94.7% correctly against Kev-4B's 84.7%** ([measured results](https://huggingface.co/datasets/eschatialabs/jevalt-bench/tree/main/results/comparison)).
 
-<a href="https://huggingface.co/datasets/mertkayacs/emberwick-videos/resolve/main/cuts/emberwick-en.mp4"><img src="assets/emberwick-barn-fire-en.webp" width="1280" height="720" style="width: 560px; height: auto" alt="Emberwick: villagers respond to a barn fire, with decisions from the JevAlt models"></a>
+<a href="https://huggingface.co/datasets/eschatialabs/emberwick-videos/resolve/main/cuts/emberwick-en.mp4"><img src="assets/emberwick-barn-fire-en.webp" width="1280" height="720" style="width: 560px; height: auto" alt="Emberwick: villagers respond to a barn fire, with decisions from the JevAlt models"></a>
 
-*In [Emberwick](https://emberwick.mertkayacs.com), a village game in the browser, Deem-4B, Karar-4B and Wähler-4B decide what the villagers do. Watch the game in [English](https://huggingface.co/datasets/mertkayacs/emberwick-videos/resolve/main/cuts/emberwick-en.mp4), [Türkçe](https://huggingface.co/datasets/mertkayacs/emberwick-videos/resolve/main/cuts/emberwick-tr.mp4) or [Deutsch](https://huggingface.co/datasets/mertkayacs/emberwick-videos/resolve/main/cuts/emberwick-de.mp4), or [play it](https://emberwick.mertkayacs.com).*
+*In [Emberwick](https://emberwick.mertkayacs.com), a village game in the browser, Deem-4B, Karar-4B and Wähler-4B decide what the villagers do. Watch the game in [English](https://huggingface.co/datasets/eschatialabs/emberwick-videos/resolve/main/cuts/emberwick-en.mp4), [Türkçe](https://huggingface.co/datasets/eschatialabs/emberwick-videos/resolve/main/cuts/emberwick-tr.mp4) or [Deutsch](https://huggingface.co/datasets/eschatialabs/emberwick-videos/resolve/main/cuts/emberwick-de.mp4), or [play it](https://emberwick.mertkayacs.com).*
 
 | Model | Language | Hugging Face | Model page |
 |---|---|---|---|
-| Deem-4B | English | [mertkayacs/Deem-4B](https://huggingface.co/mertkayacs/Deem-4B) | [jevalt.mertkayacs.com/models/deem-4b](https://jevalt.mertkayacs.com/models/deem-4b/) |
-| Karar-4B | Turkish | [mertkayacs/Karar-4B](https://huggingface.co/mertkayacs/Karar-4B) | [jevalt.mertkayacs.com/models/karar-4b](https://jevalt.mertkayacs.com/models/karar-4b/) |
-| Wähler-4B | German | [mertkayacs/Wahler-4B](https://huggingface.co/mertkayacs/Wahler-4B) | [jevalt.mertkayacs.com/models/wahler-4b](https://jevalt.mertkayacs.com/models/wahler-4b/) |
+| Deem-4B | English | [eschatialabs/Deem-4B](https://huggingface.co/eschatialabs/Deem-4B) | [jevalt.mertkayacs.com/models/deem-4b](https://jevalt.mertkayacs.com/models/deem-4b/) |
+| Karar-4B | Turkish | [eschatialabs/Karar-4B](https://huggingface.co/eschatialabs/Karar-4B) | [jevalt.mertkayacs.com/models/karar-4b](https://jevalt.mertkayacs.com/models/karar-4b/) |
+| Wähler-4B | German | [eschatialabs/Wahler-4B](https://huggingface.co/eschatialabs/Wahler-4B) | [jevalt.mertkayacs.com/models/wahler-4b](https://jevalt.mertkayacs.com/models/wahler-4b/) |
 
 Each model has a GGUF build next to it (`-GGUF`). The `jevalt` server runs it on a CPU and answers the Jev API; it reads the model's next-token probabilities at each decision, which plain chat servers do not expose.
 
-<a href="https://huggingface.co/datasets/mertkayacs/emberwick-videos/resolve/main/problems/jevalt-problems-en-1080p.mp4"><img src="https://raw.githubusercontent.com/mertkayacs/jevalt/media/problems-poster-en.jpg" width="1280" height="720" style="width: 560px; height: auto" alt="Watch the 103-second film: five problems of small decision models and how JevAlt handles each"></a>
+<a href="https://huggingface.co/datasets/eschatialabs/emberwick-videos/resolve/main/problems/jevalt-problems-en-1080p.mp4"><img src="https://raw.githubusercontent.com/mertkayacs/jevalt/media/problems-poster-en.jpg" width="1280" height="720" style="width: 560px; height: auto" alt="Watch the 103-second film: five problems of small decision models and how JevAlt handles each"></a>
 
-*The 103-second film, sound on: five problems of small decision models and how JevAlt handles each. Also in [Türkçe](https://huggingface.co/datasets/mertkayacs/emberwick-videos/resolve/main/problems/jevalt-problems-tr-1080p.mp4) and [Deutsch](https://huggingface.co/datasets/mertkayacs/emberwick-videos/resolve/main/problems/jevalt-problems-de-1080p.mp4).*
+*The 103-second film, sound on: five problems of small decision models and how JevAlt handles each. Also in [Türkçe](https://huggingface.co/datasets/eschatialabs/emberwick-videos/resolve/main/problems/jevalt-problems-tr-1080p.mp4) and [Deutsch](https://huggingface.co/datasets/eschatialabs/emberwick-videos/resolve/main/problems/jevalt-problems-de-1080p.mp4).*
 
 ## Three question types
 
@@ -45,7 +45,7 @@ Turn the extras on per request with `reasoning: "auto"`, `abstain: true` and `co
 
 We sent the three live models 390 requests across 5 cases (130 per language).
 
-We sent Deem-4B 130 requests in English with known answers on 4 October 2026. Deem-4B answered 122 of 130 correctly; every request and answer is in [results/tested](https://huggingface.co/datasets/mertkayacs/jevalt-bench/tree/main/results/tested).
+We sent Deem-4B 130 requests in English with known answers on 4 October 2026. Deem-4B answered 122 of 130 correctly; every request and answer is in [results/tested](https://huggingface.co/datasets/eschatialabs/jevalt-bench/tree/main/results/tested).
 
 | Case | What was sent | Result |
 |---|---|---|
@@ -60,7 +60,7 @@ We sent Deem-4B 130 requests in English with known answers on 4 October 2026. De
 
 ### Turkish
 
-We sent Karar-4B 130 requests in Turkish with known answers on 4 October 2026. Karar-4B answered 113 of 130 correctly; every request and answer is in [results/tested](https://huggingface.co/datasets/mertkayacs/jevalt-bench/tree/main/results/tested).
+We sent Karar-4B 130 requests in Turkish with known answers on 4 October 2026. Karar-4B answered 113 of 130 correctly; every request and answer is in [results/tested](https://huggingface.co/datasets/eschatialabs/jevalt-bench/tree/main/results/tested).
 
 | Case | What was sent | Result |
 |---|---|---|
@@ -72,7 +72,7 @@ We sent Karar-4B 130 requests in Turkish with known answers on 4 October 2026. K
 
 ### German
 
-We sent Wähler-4B 130 requests in German with known answers on 4 October 2026. Wähler-4B answered 122 of 130 correctly; every request and answer is in [results/tested](https://huggingface.co/datasets/mertkayacs/jevalt-bench/tree/main/results/tested).
+We sent Wähler-4B 130 requests in German with known answers on 4 October 2026. Wähler-4B answered 122 of 130 correctly; every request and answer is in [results/tested](https://huggingface.co/datasets/eschatialabs/jevalt-bench/tree/main/results/tested).
 
 | Case | What was sent | Result |
 |---|---|---|

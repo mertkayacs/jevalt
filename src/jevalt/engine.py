@@ -92,6 +92,7 @@ class DecisionEngine:
 
     def _score(self, request: Mapping[str, Any], compiled: Compiled, lang: str) -> dict[str, dict[str, Any]]:
         coverage = requested_coverage(request)
+        abstain = request.get("abstain", False)
         text = render(compiled)
         logits = self.backend.field_logits(text, compiled)
         answers: dict[str, dict[str, Any]] = {}
@@ -108,13 +109,13 @@ class DecisionEngine:
                     answer["choice"] = max(field.values, key=lambda v: (table[v], -field.values.index(v)))
                 else:
                     question = request["questions"][field.name]
-                    levels = [v for v in field.values if v != UNKNOWN]
+                    levels = [v for v in field.values if not abstain or v != UNKNOWN]
                     mass = sum(table[v] for v in levels) or 1.0
                     # Expected level position (0-based): list criteria are numbered, named levels count in their given order.
                     answer["score"] = sum(i * table[v] for i, v in enumerate(levels)) / mass
                     criteria = question["criteria"]
                     answer["legend"] = {v: (criteria[int(v)] if isinstance(criteria, list) else criteria[v]) for v in levels}
-                if UNKNOWN in table:
+                if abstain and UNKNOWN in table:
                     answer["unknown"] = table[UNKNOWN]
                 if coverage is not None:
                     result = self.conformal_set(field.kind, lang, table, coverage)

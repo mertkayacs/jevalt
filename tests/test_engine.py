@@ -205,3 +205,24 @@ def test_default_response_includes_timing_and_omits_reasoned_fields():
     assert out["timing_ms"] >= 0
     assert "reasoning_mode" not in out
     assert "reasoned_fields" not in out
+
+
+@pytest.mark.parametrize("abstain", [{}, {"abstain": False}])
+def test_user_defined_unknown_remains_a_regular_option(abstain):
+    request = {
+        "state": "A record has a user-defined status.",
+        "questions": {
+            "status": {"type": "choice", "criteria": {"unknown": "not classified", "ready": "ready"}},
+            "stage": {"type": "score", "criteria": {"low": "low", "unknown": "middle", "high": "high"}},
+        },
+        **abstain,
+    }
+    answers = DecisionEngine(StubBackend(), model="m").predict(request)["answers"]
+    choice, score = answers["status"], answers["stage"]
+    assert choice["choice"] == "unknown"
+    assert set(choice["probabilities"]) == {"unknown", "ready"}
+    assert "unknown" not in choice
+    assert score["legend"] == request["questions"]["stage"]["criteria"]
+    assert "unknown" not in score
+    probs = score["probabilities"]
+    assert math.isclose(score["score"], probs["unknown"] + 2 * probs["high"])

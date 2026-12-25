@@ -7,6 +7,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
+import jevalt
 from jevalt.engine import DecisionEngine
 from jevalt.server import create_app
 
@@ -101,3 +102,8 @@ def test_health_responds_and_decodes_do_not_overlap():
     assert health.status_code == 200 and waiting
     assert all(a.json() == {"released": True} for a in answers)
     assert engine.most_active == 1
+
+
+def test_openapi_reports_the_package_version():
+    info = client().get("/openapi.json").json()["info"]
+    assert info["version"] == jevalt.__version__

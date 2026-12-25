@@ -159,7 +159,8 @@ def test_hub_repo_without_calibration_still_loads(hub, capsys):
 
     assert loaded.calibration == {}
     assert loaded.model == "Other"
-    assert "no calibration.json found" in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert "uncalibrated" in err and "someone/Other-GGUF" in err and "calibration.json" in err
 
 
 def test_calibration_option_overrides_the_hub_calibration(hub, tmp_path):
@@ -208,3 +209,39 @@ def test_local_file_with_calibration_and_revision_makes_no_hub_calls(hub, local_
 
     assert loaded.calibration == KARAR
     assert hub == []
+
+
+def test_malformed_hub_calibration_warns_with_the_cause(hub, monkeypatch, capsys):
+    real = sys.modules["huggingface_hub"].hf_hub_download
+
+    def download(repo, filename, revision=None):
+        path = real(repo, filename, revision=revision)
+        if filename == "calibration.json":
+            with open(path, "w") as fh:
+                fh.write("{not json")
+        return path
+
+    monkeypatch.setattr(sys.modules["huggingface_hub"], "hf_hub_download", download)
+    loaded = engine("--model", "mertkayacs/Deem-4B-GGUF", "--file", "deem.gguf")
+
+    assert loaded.calibration == {}
+    err = capsys.readouterr().err
+    assert "mertkayacs/Deem-4B-GGUF" in err and "Expecting property name" in err and "uncalibrated" in err
+
+
+@pytest.mark.parametrize("command", [["serve"], ["ask", "{}"]])
+def test_model_download_failure_exits_with_one_line(hub, monkeypatch, capsys, command):
+    def download(repo, filename, revision=None):
+        raise OSError("401 Client Error.\n\nRepository Not Found for url: https://huggingface.co/x")
+
+    monkeypatch.setattr(sys.modules["huggingface_hub"], "hf_hub_download", download)
+    with pytest.raises(SystemExit) as exit_info:
+        cli.main([*command, "--model", "someone/Missing-GGUF", "--file", "missing.gguf"])
+
+    assert exit_info.value.code == 2
+    out, err = capsys.readouterr()
+    assert out == ""
+    lines = err.splitlines()
+    assert len(lines) == 1 and lines[0].startswith("jevalt: ")
+    assert "someone/Missing-GGUF" in lines[0] and "missing.gguf" in lines[0]
+    assert "Repository Not Found" in lines[0] and "Traceback" not in err

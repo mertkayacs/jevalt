@@ -65,7 +65,11 @@ def load_engine(args):
         else:
             from huggingface_hub import hf_hub_download
 
-            path = hf_hub_download(repo, args.file, revision=revision)
+            try:
+                path = hf_hub_download(repo, args.file, revision=revision)
+            except Exception as exc:  # noqa: BLE001, any Hub or network failure ends in one line, not a traceback
+                print(f"jevalt: cannot download {args.file} from {repo}: {_one_line(exc)}", file=sys.stderr)
+                raise SystemExit(2) from None
         backend = LlamaCppBackend(
             path,
             n_ctx=args.ctx,
@@ -102,8 +106,11 @@ def load_engine(args):
 
             with open(hf_hub_download(repo, "calibration.json", revision=revision)) as fh:
                 calibration = json.load(fh)
-        except Exception:  # noqa: BLE001, a checkpoint without calibration still works (T=1)
-            print("no calibration.json found; probabilities are uncalibrated", file=sys.stderr)
+        except Exception as exc:  # noqa: BLE001, a checkpoint without calibration still works (T=1)
+            print(
+                f"cannot use calibration.json from {repo}: {_one_line(exc)}; probabilities are uncalibrated",
+                file=sys.stderr,
+            )
     if local_file and args.model is None:
         name = os.path.basename(args.file).removesuffix(".gguf")
     else:
@@ -111,6 +118,11 @@ def load_engine(args):
     # getattr: a Namespace built by a caller without the flag keeps the engine's default.
     max_reasoning_tokens = getattr(args, "max_reasoning_tokens", DEFAULT_MAX_REASONING_TOKENS)
     return DecisionEngine(backend, model=name, calibration=calibration, max_reasoning_tokens=max_reasoning_tokens)
+
+
+def _one_line(exc: Exception) -> str:
+    """The exception's message on one line (Hub errors span several), or its type when it has none."""
+    return " ".join(str(exc).split()) or type(exc).__name__
 
 
 def read_request(arg: str) -> dict:

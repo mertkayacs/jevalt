@@ -121,6 +121,8 @@ class LlamaCppBackend:
         if len(tokens) > self.n_ctx:
             raise ValueError(f"prompt has {len(tokens)} tokens, above n_ctx={self.n_ctx}")
         positions = [i - 1 for i, t in enumerate(tokens) if t == self.marker]
+        if len(positions) > len(compiled.fields):
+            positions = positions[-len(compiled.fields):]
         if len(positions) != len(compiled.fields):
             raise ValueError("decision marker count does not match the question count")
         self._reset()

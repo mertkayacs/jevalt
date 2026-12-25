@@ -46,6 +46,8 @@ class HFBackend:
         torch = self.torch
         ids = self.tokenizer(text, add_special_tokens=False, return_tensors="pt")["input_ids"].to(self.device)
         positions = (ids[0] == self.marker).nonzero().flatten() - 1
+        if len(positions) > len(compiled.fields):
+            positions = positions[-len(compiled.fields):]
         if len(positions) != len(compiled.fields):
             raise ValueError("decision marker count does not match the question count")
         with torch.inference_mode():

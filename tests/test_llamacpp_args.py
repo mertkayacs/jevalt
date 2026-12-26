@@ -142,3 +142,21 @@ def test_missing_attrs_still_loads(fake_llama_no_attrs):
     assert not hasattr(m, "load_mode")
     assert not hasattr(m, "use_extra_bufts")
     assert backend.model == 1
+
+
+@pytest.mark.parametrize(("text", "sizes"), [(b"", [64]), (b" the", [64]), (b"x" * 64, [64]), (bytes(range(80)), [64, 80])])
+def test_piece_retries_with_the_size_llama_cpp_asks_for(fake_llama, monkeypatch, text, sizes):
+    from jevalt.backends.llamacpp import LlamaCppBackend
+
+    calls = []
+
+    def token_to_piece(vocab, token, buf, n, lstrip, special):
+        calls.append(n)
+        if len(text) > n:
+            return -len(text)
+        ctypes.memmove(buf, text, len(text))
+        return len(text)
+
+    monkeypatch.setattr(sys.modules["llama_cpp"], "llama_token_to_piece", token_to_piece)
+    assert LlamaCppBackend("/fake.gguf").piece(7) == text
+    assert calls == sizes

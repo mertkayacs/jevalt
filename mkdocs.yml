@@ -11,6 +11,7 @@ copyright: Apache-2.0. Built by Mert Kaya.
 theme:
   name: material
   custom_dir: overrides
+  favicon: brand/favicon/favicon.svg
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default

@@ -125,7 +125,8 @@ def compile_request(
     skeleton = json.dumps(dict.fromkeys((f.name for f in fields), DECISION_TOKEN), ensure_ascii=False, indent=4)
     assistant: dict[str, Any] = {"role": "assistant", "content": skeleton}
     if reasoning:
-        assistant["reasoning_content"] = reasoning.strip()
+        # A literal marker in the trace would count as one more answer position.
+        assistant["reasoning_content"] = reasoning.strip().replace(DECISION_TOKEN, "< decision >")
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": user},

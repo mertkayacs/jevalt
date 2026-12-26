@@ -1,13 +1,64 @@
 {% extends "base.html" %}
 
+{% block htmltitle %}
+  {% if page and page.is_homepage %}
+    <title>{{ config.site_name }} documentation</title>
+  {% else %}
+    {{ super() }}
+  {% endif %}
+{% endblock %}
+
 {% block extrahead %}
   {{ super() }}
-  {% if page %}
-    <meta property="og:title" content="{{ page.title | striptags }}">
-    <meta property="og:description" content="{{ page.meta.description }}">
-    <meta property="og:url" content="{{ page.canonical_url }}">
-    <meta property="og:image" content="https://mertkayacs.github.io/jevalt/assets/card.png">
+  {% if page and page.canonical_url %}
+    {% set heading = config.site_name ~ " documentation" if page.is_homepage else (page.title | striptags) ~ " - " ~ config.site_name %}
+    {% set description = page.meta.description or config.site_description %}
+    {% set image = config.site_url ~ "assets/og.png" %}
+    <link rel="icon" href="{{ 'brand/favicon/icon-192.png' | url }}" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="{{ 'brand/favicon/apple-touch-icon.png' | url }}">
     <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ config.site_name }} documentation">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="{{ heading }}">
+    <meta property="og:description" content="{{ description }}">
+    <meta property="og:url" content="{{ page.canonical_url }}">
+    <meta property="og:image" content="{{ image }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="JevAlt: open decision models for English, Turkish and German">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ heading }}">
+    <meta name="twitter:description" content="{{ description }}">
+    <meta name="twitter:image" content="{{ image }}">
+    {% set org = {"@id": "https://eschatialabs.com/#organization"} %}
+    {% set person = {"@id": "https://mertkayacs.com/#person"} %}
+    {% set website = {"@id": config.site_url ~ "#website"} %}
+    {% set software = {"@id": "https://jevalt.mertkayacs.com/#source"} %}
+    {% set crumbs = [{"@type": "ListItem", "position": 1, "name": config.site_name ~ " documentation", "item": config.site_url}] %}
+    {% if not page.is_homepage %}
+      {% set crumbs = crumbs + [{"@type": "ListItem", "position": 2, "name": page.title | striptags, "item": page.canonical_url}] %}
+    {% endif %}
+    {% set graph = [
+      {"@type": "Organization", "@id": org["@id"], "name": "Eschatia Labs", "url": "https://eschatialabs.com/",
+       "description": "Eschatia Labs is an independent, non-profit, international open-source AI research lab based in Türkiye.",
+       "founder": person},
+      {"@type": "Person", "@id": person["@id"], "name": "Mert Kaya", "url": "https://mertkayacs.com/",
+       "jobTitle": ["Senior AI Researcher and Engineer", "AI Architect"],
+       "sameAs": ["https://scholar.google.com/citations?user=mVC2KhUAAAAJ", "https://huggingface.co/mertkayacs", "https://ollama.com/mertkayacs",
+                  "https://github.com/mertkayacs", "https://www.linkedin.com/in/mertkayacs", "https://x.com/mertkayaai"]},
+      {"@type": "WebSite", "@id": website["@id"], "url": config.site_url, "name": config.site_name ~ " documentation",
+       "inLanguage": "en", "publisher": org},
+      {"@type": "WebPage", "@id": page.canonical_url ~ "#webpage", "url": page.canonical_url, "name": heading,
+       "description": description, "inLanguage": "en", "isPartOf": website, "about": software,
+       "breadcrumb": {"@id": page.canonical_url ~ "#breadcrumb"}},
+      {"@type": "BreadcrumbList", "@id": page.canonical_url ~ "#breadcrumb", "itemListElement": crumbs},
+      {"@type": "SoftwareSourceCode", "@id": software["@id"], "name": "JevAlt", "url": "https://jevalt.mertkayacs.com/",
+       "codeRepository": config.repo_url, "programmingLanguage": "Python", "license": "https://www.apache.org/licenses/LICENSE-2.0",
+       "isAccessibleForFree": true, "author": person, "publisher": org}
+    ] %}
+    {% if page.meta.lastmod %}
+      {% set _ = graph[3].update({"dateModified": page.meta.lastmod | string}) %}
+    {% endif %}
+    <script type="application/ld+json">{{ {"@context": "https://schema.org", "@graph": graph} | tojson }}</script>
   {% endif %}
 {% endblock %}

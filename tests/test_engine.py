@@ -3,7 +3,7 @@ import math
 import pytest
 
 from jevalt.engine import DecisionEngine, detect_language
-from jevalt.format import Compiled
+from jevalt.format import DECISION_TOKEN, Compiled
 
 
 class StubBackend:
@@ -102,6 +102,42 @@ def test_reasoning_auto_only_touches_uncertain_fields():
     assert "reasoning" not in out["answers"]["anger"]
 
 
+class MarkerBackend(StubBackend):
+    """Like the real backends, rejects a prompt whose marker count differs from the question count."""
+
+    def __init__(self, trace: str):
+        super().__init__()
+        self.trace = trace
+        self.prompts = []
+
+    def field_logits(self, text: str, compiled: Compiled):
+        self.prompts.append(text)
+        if text.count(DECISION_TOKEN) != len(compiled.fields):
+            raise ValueError("decision marker count does not match the question count")
+        return super().field_logits(text, compiled)
+
+    def continue_reasoning(self, prefix: str, max_tokens: int) -> str:
+        super().continue_reasoning(prefix, max_tokens)
+        return self.trace
+
+
+@pytest.mark.parametrize("mode", ["on", "auto"])
+def test_decision_marker_in_the_trace_does_not_break_rescoring(mode):
+    trace = f"I put {DECISION_TOKEN} twice, {DECISION_TOKEN}, because the bank rejected them."
+    backend = MarkerBackend(trace)
+    calibration = {"auto_threshold": {"choice": 0.99, "score": 0.0, "noul": 0.0}}
+    out = DecisionEngine(backend, model="m", calibration=calibration).predict({**REQUEST, "reasoning": mode})
+    assert out["answers"]["team"]["choice"] == "billing"
+    assert out["answers"]["team"]["reasoning"] == trace
+
+
+def test_ordinary_trace_reaches_the_prompt_unchanged():
+    trace = "The <b>payouts</b> failed because the decision was late."
+    backend = MarkerBackend(trace)
+    DecisionEngine(backend, model="m").predict({**REQUEST, "reasoning": "on"})
+    assert f"<think>\n{trace}\n</think>" in backend.prompts[-1]
+
+
 def test_bad_mode_rejected():
     with pytest.raises(ValueError):
         DecisionEngine(StubBackend(), model="m").predict({**REQUEST, "reasoning": "maybe"})
@@ -169,3 +205,24 @@ def test_default_response_includes_timing_and_omits_reasoned_fields():
     assert out["timing_ms"] >= 0
     assert "reasoning_mode" not in out
     assert "reasoned_fields" not in out
+
+
+@pytest.mark.parametrize("abstain", [{}, {"abstain": False}])
+def test_user_defined_unknown_remains_a_regular_option(abstain):
+    request = {
+        "state": "A record has a user-defined status.",
+        "questions": {
+            "status": {"type": "choice", "criteria": {"unknown": "not classified", "ready": "ready"}},
+            "stage": {"type": "score", "criteria": {"low": "low", "unknown": "middle", "high": "high"}},
+        },
+        **abstain,
+    }
+    answers = DecisionEngine(StubBackend(), model="m").predict(request)["answers"]
+    choice, score = answers["status"], answers["stage"]
+    assert choice["choice"] == "unknown"
+    assert set(choice["probabilities"]) == {"unknown", "ready"}
+    assert "unknown" not in choice
+    assert score["legend"] == request["questions"]["stage"]["criteria"]
+    assert "unknown" not in score
+    probs = score["probabilities"]
+    assert math.isclose(score["score"], probs["unknown"] + 2 * probs["high"])

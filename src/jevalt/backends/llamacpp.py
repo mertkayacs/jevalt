@@ -42,6 +42,8 @@ class LlamaCppBackend:
             cparams.n_threads = n_threads
             cparams.n_threads_batch = n_threads
         self.ctx = L.llama_init_from_model(self.model, cparams)
+        if not self.ctx:
+            raise RuntimeError(f"llama.cpp context creation failed for {path} (n_ctx={n_ctx}, n_batch={n_batch})")
         self.vocab = L.llama_model_get_vocab(self.model)
         self.n_vocab = L.llama_vocab_n_tokens(self.vocab)
         self.n_ctx, self.n_batch = n_ctx, n_batch

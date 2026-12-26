@@ -94,6 +94,18 @@ def test_batch_size_and_gpu_layers(fake_llama):
     assert fake_llama["mparams"].n_gpu_layers == 8
 
 
+def test_null_context_stops_construction(fake_llama, monkeypatch):
+    from jevalt.backends.llamacpp import LlamaCppBackend
+
+    mod = sys.modules["llama_cpp"]
+    calls = []
+    monkeypatch.setattr(mod, "llama_init_from_model", lambda model, cparams: None)
+    monkeypatch.setattr(mod, "llama_model_get_vocab", calls.append)
+    with pytest.raises(RuntimeError, match="context creation failed"):
+        LlamaCppBackend("/fake.gguf")
+    assert not calls
+
+
 def test_mmap_false_sets_none(fake_llama):
     from jevalt.backends.llamacpp import LlamaCppBackend
 

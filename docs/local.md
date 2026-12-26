@@ -32,6 +32,12 @@ jevalt serve --file ./Karar-4B-Q4_K_M.gguf --model eschatialabs/Karar-4B-GGUF
 
 With neither option, the model runs uncalibrated and `jevalt` says so on stderr.
 
+Responses report a model name taken from the file or repo name. Pass `--model-name` to report a name of your own:
+
+```bash
+jevalt serve --file ./Karar-4B-Q4_K_M.gguf --calibration ./calibration.json --model-name support-router
+```
+
 ## Use it from your code
 
 With TypeSafe's SDK, change the base URL:

@@ -5,8 +5,11 @@ import sys
 import types
 
 import pytest
+from fastapi.testclient import TestClient
 
 from jevalt import cli
+
+from .test_engine import REQUEST, StubBackend
 
 DEEM = {"temperatures": {"choice": {"en": 1.7}}}
 KARAR = {"temperatures": {"choice": {"tr": 0.8}}}
@@ -79,6 +82,17 @@ def engine(*argv):
     return captured["engine"]
 
 
+def with_stub_backend(load_engine):
+    """`load_engine` with a backend that can answer, for tests that send a request."""
+
+    def load(args):
+        loaded = load_engine(args)
+        loaded.backend = StubBackend()
+        return loaded
+
+    return load
+
+
 def test_local_file_without_model_runs_uncalibrated_and_says_so(hub, local_gguf, capsys):
     loaded = engine("--file", local_gguf)
 
@@ -88,6 +102,52 @@ def test_local_file_without_model_runs_uncalibrated_and_says_so(hub, local_gguf,
     assert hub == []
     err = capsys.readouterr().err
     assert "uncalibrated" in err and "--calibration" in err and "--model" in err
+
+
+def test_model_name_option_only_changes_the_reported_name(hub, local_gguf, capsys):
+    loaded = engine("--file", local_gguf, "--model-name", "support-router")
+
+    assert loaded.model == "support-router"
+    assert loaded.calibration == {}
+    assert loaded.backend.path == local_gguf
+    assert hub == []
+    assert "uncalibrated" in capsys.readouterr().err
+
+    loaded = engine("--model", "eschatialabs/Karar-4B-GGUF", "--model-name", "support-router")
+
+    assert loaded.model == "support-router"
+    assert loaded.calibration == KARAR
+    assert hub == [
+        ("eschatialabs/Karar-4B-GGUF", cli.DEFAULT_FILE, None),
+        ("eschatialabs/Karar-4B-GGUF", "calibration.json", None),
+    ]
+
+
+def test_serve_reports_the_model_name_option_everywhere(hub, local_gguf, monkeypatch):
+    served = {}
+    fake_uvicorn = types.ModuleType("uvicorn")
+    fake_uvicorn.run = lambda app, **kwargs: served.update(app=app)
+    monkeypatch.setitem(sys.modules, "uvicorn", fake_uvicorn)
+    monkeypatch.setattr(cli, "load_engine", with_stub_backend(cli.load_engine))
+
+    cli.main(["serve", "--file", local_gguf, "--model-name", "support-router"])
+
+    client = TestClient(served["app"])
+    assert client.get("/health").json()["model"] == "support-router"
+    assert client.get("/v1/models").json()["models"][0]["name"] == "support-router"
+    assert client.post("/v1/systemone", json=REQUEST).json()["model"] == "support-router"
+
+
+@pytest.mark.parametrize("command", ["ask", "serve"])
+@pytest.mark.parametrize("name", ["", "  "])
+def test_empty_model_name_is_refused_before_the_model_loads(hub, monkeypatch, capsys, command, name):
+    monkeypatch.setattr(cli, "load_engine", lambda args: pytest.fail("the model was loaded"))
+
+    with pytest.raises(SystemExit) as stopped:
+        cli.main([command, "--model-name", name])
+
+    assert stopped.value.code == 2
+    assert "argument --model-name: expected a name" in capsys.readouterr().err
 
 
 def test_local_file_with_calibration_option_uses_that_file(hub, local_gguf, tmp_path, capsys):

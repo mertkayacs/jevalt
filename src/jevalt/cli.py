@@ -50,6 +50,13 @@ def tcp_port(value: str) -> int:
     return number
 
 
+def model_name(value: str) -> str:
+    """argparse type: a name with something in it, refused while the arguments are parsed."""
+    if not value.strip():
+        raise argparse.ArgumentTypeError("expected a name, got an empty value")
+    return value
+
+
 def load_engine(args):
     from .engine import DecisionEngine
 
@@ -111,7 +118,10 @@ def load_engine(args):
                 f"cannot use calibration.json from {repo}: {_one_line(exc)}; probabilities are uncalibrated",
                 file=sys.stderr,
             )
-    if local_file and args.model is None:
+    # getattr: a Namespace built by a caller without the flag keeps the derived name.
+    if reported := getattr(args, "model_name", None):
+        name = reported
+    elif local_file and args.model is None:
         name = os.path.basename(args.file).removesuffix(".gguf")
     else:
         name = repo.split("/")[-1].removesuffix("-GGUF")
@@ -209,6 +219,10 @@ def main(argv=None):
             "--model",
             default=None,
             help=f"Hub repo (defaults to {DEFAULT_REPO} for gguf and {DEFAULT_HF_REPO} for hf)",
+        )
+        s.add_argument(
+            "--model-name", type=model_name, default=None, metavar="NAME",
+            help="model name to report in responses (default: taken from the file or repo name)",
         )
         s.add_argument("--file", default=DEFAULT_FILE, help="GGUF file name in the repo, or a local path")
         s.add_argument("--revision", default=None, metavar="REV", help="Hub branch, tag or commit to download from")

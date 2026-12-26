@@ -76,7 +76,9 @@ class DecisionEngine:
 
     def conformal_set(self, kind: str, lang: str, table: dict[str, float], coverage: float) -> tuple[list[str], float] | None:
         thresholds = self.calibration.get("conformal", {})
-        group = thresholds.get(f"{kind}:{lang}") or thresholds.get(kind) or thresholds.get("default")
+        group = thresholds.get(f"{kind}:{lang}") or thresholds.get(kind)
+        if not group and kind != "noul":  # jevoss fits the default on Choice and Score only, so it says nothing about a Noul
+            group = thresholds.get("default")
         if not group:
             return None
         fitted = sorted(float(k) for k in group)
@@ -118,12 +120,12 @@ class DecisionEngine:
                     answer["legend"] = {v: (criteria[int(v)] if isinstance(criteria, list) else criteria[v]) for v in levels}
                 if abstain and UNKNOWN in table:
                     answer["unknown"] = table[UNKNOWN]
-                if coverage is not None:
-                    result = self.conformal_set(field.kind, lang, table, coverage)
-                    if result is not None:
-                        answer["set"], answer["coverage"] = result
-                    else:
-                        answer["coverage"] = None
+            if coverage is not None:
+                result = self.conformal_set(field.kind, lang, table, coverage)
+                if result is not None:
+                    answer["set"], answer["coverage"] = result
+                else:
+                    answer["coverage"] = None
             answers[field.name] = answer
         return answers
 

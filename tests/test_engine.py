@@ -143,7 +143,7 @@ def test_bad_mode_rejected():
         DecisionEngine(StubBackend(), model="m").predict({**REQUEST, "reasoning": "maybe"})
 
 
-@pytest.mark.parametrize("text,lang", [("Kargo gelmedi, iade istiyorum", "tr"), ("Die Lieferung ist nicht angekommen", "de"), ("My parcel never arrived", "en"), ("Müşteri ığdır şehrinde", "tr")])
+@pytest.mark.parametrize("text,lang", [("Kargo gelmedi, iade istiyorum", "tr"), ("Die Lieferung ist nicht angekommen", "de"), ("My parcel never arrived", "en"), ("Müşteri ığdır şehrinde", "tr"), ("İÇİN", "tr"), ("İSTİYORUM", "tr"), ("I\u0307ÇI\u0307N", "tr"), ("I WAS BILLED TWICE", "en"), ("DIE LIEFERUNG IST NICHT ANGEKOMMEN", "de")])
 def test_language_hint(text, lang):
     assert detect_language(text) == lang
 

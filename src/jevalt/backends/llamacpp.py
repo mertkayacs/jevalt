@@ -139,12 +139,15 @@ class LlamaCppBackend:
 
     def continue_reasoning(self, prefix: str, max_tokens: int) -> str:
         tokens = self.tokenize(prefix)
+        if len(tokens) > self.n_ctx:
+            raise ValueError(f"reasoning prefix has {len(tokens)} tokens, above n_ctx={self.n_ctx}")
         self._reset()
         last = len(tokens) - 1
         logits = self._eval(tokens, 0, {last})[last]
         out = bytearray()
         pos = len(tokens)
-        for _ in range(max_tokens):
+        # every generated token is decoded too, so it needs its own position in the context
+        for _ in range(min(max_tokens, self.n_ctx - len(tokens))):
             tok = int(np.argmax(logits))
             if tok in self.stop:
                 break

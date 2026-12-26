@@ -36,10 +36,29 @@ Question types:
 | Type | `criteria` | Answer |
 |---|---|---|
 | `choice` | map of option to description (up to 62 options; up to 61 when `abstain` is enabled, because `unknown` takes one slot) | `choice`, `probabilities`, `confidence` |
-| `score` | ordered list of 2 to 10 level descriptions | `score` (probability-weighted level), `legend`, `probabilities`, `confidence` |
+| `score` | ordered list of 2 to 10 level descriptions or an ordered object mapping at least two level names to descriptions | `score` (probability-weighted zero-based position), `legend`, `probabilities`, `confidence` |
 | `noul` | optional `{"true": ..., "false": ...}` | `noul`, the probability of yes |
 
 `confidence` is `(n * p_max - 1) / (n - 1)`: 1 when all mass sits on one option, 0 when the distribution is flat. It matches the worked examples in TypeSafe's documentation.
+
+### Named Score levels
+
+The list above gives each level a numeric key (`"0"`, `"1"`, `"2"`). To give the levels names, send an object with the keys in order from lowest to highest. Make sure your JSON serializer preserves that order.
+
+```json
+{
+  "state": "Please refund the duplicate charge today.",
+  "questions": {
+    "urgency": {
+      "type": "score",
+      "instructions": "How urgent is it?",
+      "criteria": {"low": "Can wait", "medium": "Today", "high": "Now"}
+    }
+  }
+}
+```
+
+In `answers.urgency`, both `probabilities` and `legend` keep the names. For example, `legend.medium` is `"Today"`. The numeric `score` uses each level's zero-based position in the request. With `probabilities` of `{"low": 0.05, "medium": 0.5, "high": 0.45}`, the score is `0 × 0.05 + 1 × 0.5 + 2 × 0.45 = 1.4`, just as in the list example below.
 
 ## When instructions and criteria disagree
 

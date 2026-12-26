@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import re
 import tomllib
 from pathlib import Path
@@ -43,3 +44,12 @@ def test_citation_versions_match_project_version() -> None:
 
     assert readme_version == project_version
     assert citation_cff_version == project_version
+
+
+def test_release_updates_readme_citation_version() -> None:
+    config = json.loads((REPO_ROOT / "release-please-config.json").read_text(encoding="utf-8"))
+    extra_files = config["packages"]["."]["extra-files"]
+    assert {"type": "generic", "path": "README.md"} in extra_files
+
+    readme_text = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+    assert re.search(r"version\s*=.*x-release-please-version", readme_text)

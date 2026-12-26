@@ -286,7 +286,7 @@ With rank-32 LoRA on Intern-Decision-4B on one A100 80 GB. Open-weight models wr
   year = {2026},
   license = {Apache-2.0},
   url = {https://github.com/mertkayacs/jevalt},
-  version = {0.3.0}
+  version = {0.3.0} % x-release-please-version
 }
 ```
 

@@ -10,7 +10,11 @@
       "changelog-path": "CHANGELOG.md",
       "package-name": "jevalt",
       "extra-files": [
-        "CITATION.cff"
+        "CITATION.cff",
+        {
+          "type": "generic",
+          "path": "README.md"
+        }
       ]
     }
   }

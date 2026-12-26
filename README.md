@@ -17,7 +17,7 @@
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3b82f6?style=flat-square"></a>
   <a href="https://github.com/mertkayacs/jevalt/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/mertkayacs/jevalt/ci.yml?branch=main&style=flat-square&label=CI"></a>
   <img alt="Python and llama.cpp" src="https://img.shields.io/badge/Python%20%2B%20llama.cpp-3776AB?style=flat-square&logo=python&logoColor=white">
-  <a href="https://huggingface.co/mertkayacs/Deem-4B-GGUF"><img alt="Peak RAM of 3.0 GB for the Q4_K_M build on a CPU" src="https://img.shields.io/badge/peak%20RAM-3.0%20GB-1B1A17?style=flat-square"></a>
+  <a href="https://huggingface.co/eschatialabs/Deem-4B-GGUF"><img alt="Peak RAM of 3.0 GB for the Q4_K_M build on a CPU" src="https://img.shields.io/badge/peak%20RAM-3.0%20GB-1B1A17?style=flat-square"></a>
   <a href="https://github.com/mertkayacs/jevalt"><img alt="GitHub stars" src="https://img.shields.io/github/stars/mertkayacs/jevalt?style=flat-square&logo=github&color=8A6D3B"></a>
   <a href="https://huggingface.co/collections/mertkayacs/jevalt-6abde16559675245349acea0"><img alt="JevAlt downloads across all platforms" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmertkayacs%2Fmertkayacs%2Fdata%2Ftotals.json&query=%24.projects.jevalt.downloads&label=downloads&style=flat-square&color=8A6D3B"></a>
 </p>
@@ -64,12 +64,12 @@ Small decision models trip over planted instructions, long policies, negations a
 
 |  |  |
 |---|---|
-| <img src="docs/assets/readme/icons/chart-bar.svg" width="18" height="18" alt=""> **A probability for every option** | Each answer comes from one forward pass over the model's next-token logits, with a probability for every option. On held-out English decisions the Brier score is 0.091 for Deem-4B and 0.256 for Kev-4B, lower is better ([results](https://huggingface.co/datasets/mertkayacs/jevalt-bench/blob/main/results/comparison/comparison.json)). |
+| <img src="docs/assets/readme/icons/chart-bar.svg" width="18" height="18" alt=""> **A probability for every option** | Each answer comes from one forward pass over the model's next-token logits, with a probability for every option. On held-out English decisions the Brier score is 0.091 for Deem-4B and 0.256 for Kev-4B, lower is better ([results](https://huggingface.co/datasets/eschatialabs/jevalt-bench/blob/main/results/comparison/comparison.json)). |
 | <img src="docs/assets/readme/icons/languages.svg" width="18" height="18" alt=""> **One model per language** | Deem-4B, Karar-4B and Wähler-4B each learned from decisions written in their own language. On held-out Turkish decisions Karar-4B answers 96.8% correctly and Kev-4B 87.1%. |
-| <img src="docs/assets/readme/icons/cpu.svg" width="18" height="18" alt=""> **Runs on a CPU** | The Q4_K_M build is a 2.71 GB file and peaks at 3.03 to 3.04 GB of RAM with a 4k context. Its chosen option matches the full-precision model on 95.2% to 97.5% of parity-test decisions ([GGUF card](https://huggingface.co/mertkayacs/Deem-4B-GGUF)). |
+| <img src="docs/assets/readme/icons/cpu.svg" width="18" height="18" alt=""> **Runs on a CPU** | The Q4_K_M build is a 2.71 GB file and peaks at 3.03 to 3.04 GB of RAM with a 4k context. Its chosen option matches the full-precision model on 95.2% to 97.5% of parity-test decisions ([GGUF card](https://huggingface.co/eschatialabs/Deem-4B-GGUF)). |
 | <img src="docs/assets/readme/icons/plug.svg" width="18" height="18" alt=""> **Speaks the Jev API** | `POST /v1/systemone` with Choice, Score and Noul questions, so existing Jev clients can use a local server. Leave the extensions out and the response has Jev's shape ([API](https://mertkayacs.github.io/jevalt/api/)). |
 | <img src="docs/assets/readme/icons/circle-help.svg" width="18" height="18" alt=""> **Can answer unknown** | With `abstain: true`, the models answered `unknown` in 9 of 11 held-out cases that lacked the deciding fact. Kev-4B and Laya have no unknown option. |
-| <img src="docs/assets/readme/icons/file-check.svg" width="18" height="18" alt=""> **Open and published** | Apache-2.0 code and weights. The [training data](https://huggingface.co/datasets/mertkayacs/jevalt-data), every recorded decision and [390 live test requests](https://huggingface.co/datasets/mertkayacs/jevalt-bench/tree/main/results/tested) are on Hugging Face. |
+| <img src="docs/assets/readme/icons/file-check.svg" width="18" height="18" alt=""> **Open and published** | Apache-2.0 code and weights. The [training data](https://huggingface.co/datasets/eschatialabs/jevalt-data), every recorded decision and [390 live test requests](https://huggingface.co/datasets/eschatialabs/jevalt-bench/tree/main/results/tested) are on Hugging Face. |
 
 ## A quick tour
 
@@ -141,7 +141,7 @@ Small decision models trip over planted instructions, long policies, negations a
 **Training and evaluation**
 
 - [training/](training/) holds the data mix, LoRA training, model cards, Transformers and HTTP evaluation, GGUF export with parity checks, and the base-checkpoint bake-off.
-- Training data in [jevalt-data](https://huggingface.co/datasets/mertkayacs/jevalt-data), every result file and recorded decision in [jevalt-bench](https://huggingface.co/datasets/mertkayacs/jevalt-bench).
+- Training data in [jevalt-data](https://huggingface.co/datasets/eschatialabs/jevalt-data), every result file and recorded decision in [jevalt-bench](https://huggingface.co/datasets/eschatialabs/jevalt-bench).
 
 ## Quick start
 
@@ -166,8 +166,8 @@ curl -s http://127.0.0.1:8000/v1/systemone -H 'Content-Type: application/json' -
 The answer comes back under `answers.team` with the chosen option, a probability for each option and a confidence value. For Turkish or German, serve the matching model:
 
 ```sh
-jevalt serve --model mertkayacs/Karar-4B-GGUF --file Karar-4B-Q4_K_M.gguf
-jevalt serve --model mertkayacs/Wahler-4B-GGUF --file Wahler-4B-Q4_K_M.gguf
+jevalt serve --model eschatialabs/Karar-4B-GGUF --file Karar-4B-Q4_K_M.gguf
+jevalt serve --model eschatialabs/Wahler-4B-GGUF --file Wahler-4B-Q4_K_M.gguf
 ```
 
 To answer one request without a server, run `jevalt ask request.json`. For many requests, `jevalt ask --jsonl requests.jsonl` (or `--jsonl -` for stdin) loads the model once, reads one JSON request per line and prints one compact JSON response per line, in order:
@@ -179,7 +179,7 @@ cat requests.jsonl | jevalt ask --jsonl - | jq -c '.answers'
 
 A line that is not a valid request stops the batch with its line number.
 
-On a GPU, install the `hf` extra and run `jevalt serve --backend hf --model mertkayacs/Deem-4B`. [Run locally](https://mertkayacs.github.io/jevalt/local/) covers memory, speed and TypeSafe's Python SDK.
+On a GPU, install the `hf` extra and run `jevalt serve --backend hf --model eschatialabs/Deem-4B`. [Run locally](https://mertkayacs.github.io/jevalt/local/) covers memory, speed and TypeSafe's Python SDK.
 
 ### Requirements
 
@@ -205,17 +205,17 @@ Kev-4B and Laya are other models that choose from supplied options. Each model a
 | Accuracy points lost to 600 words of unrelated text (lower is better) | Deem-4B 17.4 | **5.4** | 10.4 |
 | Answers unknown when the deciding fact is missing | yes, 9 of 11 | no | no |
 
-<sub>Checked against [comparison.json](https://huggingface.co/datasets/mertkayacs/jevalt-bench/blob/main/results/comparison/comparison.json) in jevalt-bench (published 1 October 2026) in November 2026. Kev-4B is jaredpalmer/kev-4b r10 and Laya is laya-serve 0.3.22. The held-out rows come from JevAlt's own data pipeline, which favours JevAlt. The recorded decisions are in the same folder.</sub>
+<sub>Checked against [comparison.json](https://huggingface.co/datasets/eschatialabs/jevalt-bench/blob/main/results/comparison/comparison.json) in jevalt-bench (published 1 October 2026) in November 2026. Kev-4B is jaredpalmer/kev-4b r10 and Laya is laya-serve 0.3.22. The held-out rows come from JevAlt's own data pipeline, which favours JevAlt. The recorded decisions are in the same folder.</sub>
 
 ## Models
 
 | Model | Language | Weights | GGUF | Live tests on 4 October 2026 |
 |---|---|---|---|---|
-| Deem-4B | English | [mertkayacs/Deem-4B](https://huggingface.co/mertkayacs/Deem-4B) | [Deem-4B-GGUF](https://huggingface.co/mertkayacs/Deem-4B-GGUF) | 122 of 130 right |
-| Karar-4B | Turkish | [mertkayacs/Karar-4B](https://huggingface.co/mertkayacs/Karar-4B) | [Karar-4B-GGUF](https://huggingface.co/mertkayacs/Karar-4B-GGUF) | 113 of 130 right |
-| Wähler-4B | German | [mertkayacs/Wahler-4B](https://huggingface.co/mertkayacs/Wahler-4B) | [Wahler-4B-GGUF](https://huggingface.co/mertkayacs/Wahler-4B-GGUF) | 122 of 130 right |
+| Deem-4B | English | [eschatialabs/Deem-4B](https://huggingface.co/eschatialabs/Deem-4B) | [Deem-4B-GGUF](https://huggingface.co/eschatialabs/Deem-4B-GGUF) | 122 of 130 right |
+| Karar-4B | Turkish | [eschatialabs/Karar-4B](https://huggingface.co/eschatialabs/Karar-4B) | [Karar-4B-GGUF](https://huggingface.co/eschatialabs/Karar-4B-GGUF) | 113 of 130 right |
+| Wähler-4B | German | [eschatialabs/Wahler-4B](https://huggingface.co/eschatialabs/Wahler-4B) | [Wahler-4B-GGUF](https://huggingface.co/eschatialabs/Wahler-4B-GGUF) | 122 of 130 right |
 
-The live tests sent each model 130 requests in its own language across five cases: planted instructions, long policies, negations, missing facts and casual messages. Every request and answer is in [results/tested](https://huggingface.co/datasets/mertkayacs/jevalt-bench/tree/main/results/tested).
+The live tests sent each model 130 requests in its own language across five cases: planted instructions, long policies, negations, missing facts and casual messages. Every request and answer is in [results/tested](https://huggingface.co/datasets/eschatialabs/jevalt-bench/tree/main/results/tested).
 
 Training used rank-32 LoRA on the bf16 weights of Intern-Decision-4B on one A100 80 GB: one shared epoch over 17,363 English, Turkish and German rows, then one epoch per language (7,783 rows for Deem-4B, 5,982 for Karar-4B, 5,384 for Wähler-4B). The released models used about 2.7 A100 hours, and the whole project, labeling included, cost 32.2 USD.
 
@@ -273,7 +273,7 @@ With rank-32 LoRA on Intern-Decision-4B on one A100 80 GB. Open-weight models wr
 
 - [Overview](https://mertkayacs.github.io/jevalt/), [API](https://mertkayacs.github.io/jevalt/api/), [Reasoning](https://mertkayacs.github.io/jevalt/reasoning/), [Run locally](https://mertkayacs.github.io/jevalt/local/) and [How it was built](https://mertkayacs.github.io/jevalt/how-it-was-built/)
 - [Project site](https://jevalt.mertkayacs.com/?utm_source=github&utm_medium=readme&utm_campaign=jevalt-repo&utm_content=docs-site) with a page for each model
-- [Results and recorded decisions](https://huggingface.co/datasets/mertkayacs/jevalt-bench/tree/main/results) in jevalt-bench, and the [training data](https://huggingface.co/datasets/mertkayacs/jevalt-data)
+- [Results and recorded decisions](https://huggingface.co/datasets/eschatialabs/jevalt-bench/tree/main/results) in jevalt-bench, and the [training data](https://huggingface.co/datasets/eschatialabs/jevalt-data)
 - [Technical report](https://eschatialabs.com/research/jevalt-report/?utm_source=github&utm_medium=readme&utm_campaign=jevalt-repo&utm_content=report-link) (not peer-reviewed)
 - [JevOss](https://github.com/mertkayacs/jevoss): the evaluation tools behind the probe results
 

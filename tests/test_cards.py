@@ -1,8 +1,12 @@
 """Tests for training/cards.py: card() and gguf_card() with fixture JSONs."""
 
-
+import re
 
 from training.cards import card, gguf_card
+
+LEGACY_REPOSITORY = re.compile(
+    r"mertkayacs/(?:Deem|Karar|Wahler)-4B|mertkayacs/(?:jevalt-bench|jevalt-data|emberwick-videos)"
+)
 
 # --- Fixtures ---
 
@@ -83,7 +87,7 @@ def test_card_full():
     assert "LoRA rank: 32" in out
     assert "Use and limits" in out
     assert "Citation" in out
-    assert 'datasets: ["mertkayacs/jevalt-data"]' in out
+    assert 'datasets: ["eschatialabs/jevalt-data"]' in out
     assert "@software{kaya2026jevalt" in out
     assert "Option order" in out
     assert "8.8%" in out  # probe formatted as pct
@@ -185,7 +189,22 @@ def test_gguf_card_none_reports():
 def test_gguf_card_yaml_front_matter():
     out = gguf_card("en", GGUF_REPORT, None)
     assert "base_model" in out
-    assert "mertkayacs/Deem-4B" in out
+    assert "eschatialabs/Deem-4B" in out
     assert "quantized_by" in out
     assert "gguf" in out
     assert "apache-2.0" in out
+
+
+def test_generated_cards_point_at_canonical_eschatia_repositories():
+    comparison = {"suites": {}, "probes": {}, "weaknesses": {}}
+    model = card("en", OURS, BASE, SUITES, comparison=comparison, tested="| Case | Result |")
+    gguf = gguf_card("en", GGUF_REPORT, None)
+    for out in (model, gguf):
+        assert "jevalt serve --model eschatialabs/Deem-4B-GGUF" in out
+        assert "https://huggingface.co/eschatialabs/Deem-4B" in out
+        assert "huggingface.co/mertkayacs/" not in out
+        assert not LEGACY_REPOSITORY.search(out)
+    assert 'datasets: ["eschatialabs/jevalt-data"]' in model
+    assert "https://huggingface.co/datasets/eschatialabs/jevalt-bench/tree/main/results/comparison" in model
+    assert "https://huggingface.co/datasets/eschatialabs/emberwick-videos/resolve/main/problems" in model
+    assert "https://huggingface.co/datasets/eschatialabs/emberwick-videos" in gguf

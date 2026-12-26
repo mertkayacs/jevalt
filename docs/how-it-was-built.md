@@ -5,7 +5,7 @@ lastmod: 2026-12-25
 
 # How it was built
 
-A technical walk-through for engineers who want the method behind JevAlt. Every number comes from a named source file; the evaluation files are public in [jevalt-bench](https://huggingface.co/datasets/mertkayacs/jevalt-bench/tree/main/results).
+A technical walk-through for engineers who want the method behind JevAlt. Every number comes from a named source file; the evaluation files are public in [jevalt-bench](https://huggingface.co/datasets/eschatialabs/jevalt-bench/tree/main/results).
 
 ## The Jev contract
 
@@ -67,7 +67,7 @@ ECE is 0.18 to 0.28 on every native suite. The gap is overconfidence: mean top p
 
 ### Teacher-written native rows
 
-Source: `data/reports/final-stats.json` (computed from the frozen splits), the dataset card of `mertkayacs/jevalt-data`.
+Source: `data/reports/final-stats.json` (computed from the frozen splits), the dataset card of `eschatialabs/jevalt-data`.
 
 Every scenario row (G) is written by an open-weight model in its own language from a card that fixes the domain, format, length, register and question mix. Nothing is translated from English, and no closed-weight model wrote, labeled or edited a row.
 

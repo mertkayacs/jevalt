@@ -13,7 +13,7 @@ REPO = "https://github.com/mertkayacs/jevalt"
 PLAYGROUND = "https://github.com/mertkayacs/jevoss"
 SPACE = "https://huggingface.co/spaces/mertkayacs/JevAlt"
 SITE = "https://jevalt.mertkayacs.com"
-PROBLEMS = "https://huggingface.co/datasets/mertkayacs/emberwick-videos/resolve/main/problems"
+PROBLEMS = "https://huggingface.co/datasets/eschatialabs/emberwick-videos/resolve/main/problems"
 
 BIBTEX = """```bibtex
 @software{kaya2026jevalt,
@@ -149,8 +149,8 @@ COMPARE_PROBES = [  # probe id, row label, format, short name for sentences; low
 ]
 OTHER_MODELS = ["intern-decision-4b", "kev-4b", "laya"]
 OTHER_NAMES = {"intern-decision-4b": "Intern-Decision-4B", "kev-4b": "Kev-4B", "laya": "Laya"}
-COMPARE_FILES = "https://huggingface.co/datasets/mertkayacs/jevalt-bench/tree/main/results/comparison"
-VIDEOS = "https://huggingface.co/datasets/mertkayacs/emberwick-videos"
+COMPARE_FILES = "https://huggingface.co/datasets/eschatialabs/jevalt-bench/tree/main/results/comparison"
+VIDEOS = "https://huggingface.co/datasets/eschatialabs/emberwick-videos"
 GIF_CAPTION = "Emberwick: every villager asks Deem-4B what to do next."
 FILM_CAPTION = "The 53-second film, sound on: two mistakes small decision models make and how JevAlt fixes each one."
 # Turkish and German pages offer the clip and the film in their own language next to the English ones.
@@ -325,7 +325,7 @@ def charts_section(lang: str, comp: dict, notes: str = "") -> str:
     if only := [x for x in behind["laya"] if x not in both]:
         others.append(f"Laya does better on {where(only)}")
     others.append("Laya is far smaller and faster")
-    chart = lambda c: f"![{CHART_ALT[c]}](https://huggingface.co/mertkayacs/{repo}/resolve/main/assets/{c}.png)"
+    chart = lambda c: f"![{CHART_ALT[c]}](https://huggingface.co/eschatialabs/{repo}/resolve/main/assets/{c}.png)"
     charts = "\n\n".join(chart(c) for c in ("langs", "fixes"))
     folded = f"\n<details>\n<summary><b>Significance and caveats</b></summary>\n\n{chart('jev')}\n\n{notes}\n\n</details>\n"
     return f"""## Results
@@ -408,7 +408,7 @@ def card(
         "base_model": "internlm/Intern-Decision-4B",
         "library_name": "transformers",
         "pipeline_tag": "text-classification",
-        "datasets": ["mertkayacs/jevalt-data"],
+        "datasets": ["eschatialabs/jevalt-data"],
         "tags": ["decision-model", "calibration", "conformal-prediction", "uncertainty", "reasoning", "routing", "triage",
                  "jev", "typesafe", "qwen3.5", m["language"].lower()],
     }
@@ -447,7 +447,7 @@ def card(
 
 ```bash
 pip install "jevalt[serve,gguf] @ git+https://github.com/mertkayacs/jevalt"
-jevalt serve --model mertkayacs/{m["repo"]}-GGUF --file {m["repo"]}-Q4_K_M.gguf
+jevalt serve --model eschatialabs/{m["repo"]}-GGUF --file {m["repo"]}-Q4_K_M.gguf
 ```
 
 Any TypeSafe client works against it:
@@ -531,7 +531,7 @@ def gguf_card(lang: str, export_report: dict | None, memory_report: dict | None)
     front = {
         "license": "apache-2.0",
         "language": ["en", "tr", "de"] if lang == "en" else [lang, "en"],
-        "base_model": f"mertkayacs/{repo}",
+        "base_model": f"eschatialabs/{repo}",
         "base_model_relation": "quantized",
         "quantized_by": "mertkayacs",
         "pipeline_tag": "text-classification",
@@ -553,7 +553,7 @@ def gguf_card(lang: str, export_report: dict | None, memory_report: dict | None)
 
 Quantized GGUF files for {name}, the {m['language']} decision model, for CPUs and small machines. The Q4_K_M file is the default; Q5_K_M and Q8_0 are higher fidelity at the cost of speed and memory.
 
-**[Files](#files) · [Use with jevalt](#use-with-jevalt) · [Code and links](#code-and-links)** · Examples and results: [{name} card](https://huggingface.co/mertkayacs/{repo}#try-it) · [Tested on the live model](https://huggingface.co/mertkayacs/{repo}#tested-on-the-live-model) · [Model page]({SITE}/models/{m['page']}/) · Try it: [Space]({SPACE})
+**[Files](#files) · [Use with jevalt](#use-with-jevalt) · [Code and links](#code-and-links)** · Examples and results: [{name} card](https://huggingface.co/eschatialabs/{repo}#try-it) · [Tested on the live model](https://huggingface.co/eschatialabs/{repo}#tested-on-the-live-model) · [Model page]({SITE}/models/{m['page']}/) · Try it: [Space]({SPACE})
 
 ![{GIF_CAPTION}]({VIDEOS}/resolve/main/gifs/emberwick-en.gif)
 
@@ -571,15 +571,15 @@ Measured by the export job on an HF cpu-upgrade machine (8 vCPU): argmax agreeme
 
 ```bash
 pip install "jevalt[serve,gguf] @ git+https://github.com/mertkayacs/jevalt"
-jevalt serve --model mertkayacs/{repo}-GGUF --file {repo}-Q4_K_M.gguf
+jevalt serve --model eschatialabs/{repo}-GGUF --file {repo}-Q4_K_M.gguf
 ```
 
 Then send the Jev request body to `http://127.0.0.1:8000/v1/systemone`. The answers come from the model's next-token probabilities at each decision marker, which the jevalt server reads through llama-cpp-python. llama.cpp's own `llama-server` and LM Studio can load the file, but their chat endpoints return generated text, so they give you neither the Jev API nor calibrated probabilities.
 
 ## Code and links
 
-- Full-precision weights: [mertkayacs/{repo}](https://huggingface.co/mertkayacs/{repo})
-- How it compares with Jev 1.13, Kev-4B and Laya: [charts on the model card](https://huggingface.co/mertkayacs/{repo}#results)
+- Full-precision weights: [eschatialabs/{repo}](https://huggingface.co/eschatialabs/{repo})
+- How it compares with Jev 1.13, Kev-4B and Laya: [charts on the model card](https://huggingface.co/eschatialabs/{repo}#results)
 - Try it online: [Space]({SPACE})
 - Code and training: [{REPO}]({REPO})
 

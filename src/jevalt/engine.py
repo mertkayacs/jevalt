@@ -45,7 +45,8 @@ DE_WORDS = r"\b(und|nicht|der|die|das|ist|ich|sie|mit|für|auf|bitte|ein|eine|zu
 
 def detect_language(text: str) -> str:
     """Cheap hint for localized option text; callers can always pass `language`."""
-    lower = text.lower()
+    # "İ".lower() is "i" plus a combining dot (U+0307), which would hide words like "için".
+    lower = text.lower().replace("i\u0307", "i")
     tr = 2 * len(re.findall(r"[ğış]", lower)) + len(re.findall(TR_WORDS, lower))
     de = 2 * len(re.findall(r"[äß]", lower)) + len(re.findall(DE_WORDS, lower))
     if tr > de:

@@ -11,8 +11,8 @@ from jevalt import cli
 
 from .test_engine import REQUEST, StubBackend
 
-DEEM = {"temperatures": {"choice": {"en": 1.7}}}
-KARAR = {"temperatures": {"choice": {"tr": 0.8}}}
+DEEM = {"temperatures": {"choice:en": 1.7, "default": 1.0}}
+KARAR = {"temperatures": {"choice:tr": 0.8, "default": 1.0}}
 
 
 class FakeBackend:
@@ -305,6 +305,36 @@ def test_model_download_failure_exits_with_one_line(hub, monkeypatch, capsys, co
     assert len(lines) == 1 and lines[0].startswith("jevalt: ")
     assert "someone/Missing-GGUF" in lines[0] and "missing.gguf" in lines[0]
     assert "Repository Not Found" in lines[0] and "Traceback" not in err
+
+
+@pytest.mark.parametrize(
+    "options, request_body, expected_hub, sharper",
+    [
+        ([], REQUEST, [(cli.DEFAULT_REPO, cli.DEFAULT_FILE, None), (cli.DEFAULT_REPO, "calibration.json", None)], False),
+        (
+            ["--model", "eschatialabs/Karar-4B-GGUF"],
+            {**REQUEST, "language": "tr"},
+            [("eschatialabs/Karar-4B-GGUF", cli.DEFAULT_FILE, None), ("eschatialabs/Karar-4B-GGUF", "calibration.json", None)],
+            True,
+        ),
+    ],
+)
+def test_downloaded_calibration_changes_ask_probabilities(
+    hub, local_gguf, monkeypatch, capsys, options, request_body, expected_hub, sharper
+):
+    monkeypatch.setattr(cli, "load_engine", with_stub_backend(cli.load_engine))
+    payload = json.dumps(request_body)
+
+    cli.main(["ask", "--file", local_gguf, payload])
+    uncalibrated = json.loads(capsys.readouterr().out)["answers"]["team"]["probabilities"]["billing"]
+
+    cli.main(["ask", *options, payload])
+    out, err = capsys.readouterr()
+    calibrated = json.loads(out)["answers"]["team"]["probabilities"]["billing"]
+
+    assert hub == expected_hub
+    assert "uncalibrated" not in err
+    assert (calibrated > uncalibrated) if sharper else (calibrated < uncalibrated)
 
 
 def test_defaults_point_at_canonical_eschatia_repositories():

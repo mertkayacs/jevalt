@@ -81,7 +81,7 @@ Tips:
 
 - `--ctx 4096` is enough for most decisions. Raise it for long documents.
 - Fewer, focused fields in `state` make decisions faster and more accurate.
-- On a GPU, `pip install "jevalt[hf] @ git+https://github.com/mertkayacs/jevalt"` and `jevalt serve --backend hf --model eschatialabs/Deem-4B`.
+- On a GPU, `pip install "jevalt[serve,hf] @ git+https://github.com/mertkayacs/jevalt"` and `jevalt serve --backend hf --model eschatialabs/Deem-4B`.
 
 You can omit `--model` in the GPU example. Both `serve --backend hf` and `ask --backend hf` use `eschatialabs/Deem-4B` for the model and its calibration by default.
 

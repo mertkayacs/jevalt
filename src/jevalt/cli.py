@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import os
 import sys
@@ -133,6 +134,30 @@ def load_engine(args):
 def _one_line(exc: Exception) -> str:
     """The exception's message on one line (Hub errors span several), or its type when it has none."""
     return " ".join(str(exc).split()) or type(exc).__name__
+
+
+def _installed(module: str) -> bool:
+    return importlib.util.find_spec(module) is not None
+
+
+def require_extras(args) -> None:
+    """Stop with one line and code 2 before the model loads if an optional extra is missing."""
+    needs = [("serve", ("fastapi", "uvicorn"))] if args.cmd == "serve" else []
+    if args.backend == "gguf":
+        gguf = ("numpy", "llama_cpp") if os.path.exists(args.file) else ("numpy", "llama_cpp", "huggingface_hub")
+        needs.append(("gguf", gguf))
+    else:
+        needs.append(("hf", ("torch", "transformers")))
+    missing, extras = [], []
+    for extra, modules in needs:
+        if absent := [m for m in modules if not _installed(m)]:
+            extras.append(extra)
+            missing.extend(absent)
+    if missing:
+        spec = ",".join(extras)
+        cmd = f'pip install "jevalt[{spec}] @ git+https://github.com/mertkayacs/jevalt"'
+        print(f'jevalt: missing {", ".join(missing)}; install with: {cmd}', file=sys.stderr)
+        raise SystemExit(2)
 
 
 def read_request(arg: str) -> dict:
@@ -273,6 +298,7 @@ def main(argv=None):
             request = read_request(args.request)
         else:
             lines = open_jsonl(args.jsonl)
+    require_extras(args)
     engine = load_engine(args)
     if args.cmd == "serve":
         import uvicorn

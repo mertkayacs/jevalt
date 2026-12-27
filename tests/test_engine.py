@@ -186,6 +186,37 @@ def test_zero_coverage_without_calibration_reports_null():
     assert team["coverage"] is None and "set" not in team
 
 
+class NoulBackend(StubBackend):
+    """Gives the Noul answers no and yes the probabilities 1 - yes and yes."""
+
+    def __init__(self, yes: float):
+        super().__init__()
+        self.yes = yes
+
+    def field_logits(self, text, compiled):
+        logits = {"yes": math.log(self.yes), "no": math.log(1 - self.yes)}
+        return [[logits.get(v, 0.0) for v in f.values] for f in compiled.fields]
+
+
+@pytest.mark.parametrize("yes, expected", [(0.9, ["yes"]), (0.1, ["no"]), (0.6, ["yes", "no"]), (0.4, ["no", "yes"])])
+def test_noul_returns_conformal_set(yes, expected):
+    cal = {"conformal": {"noul": {"0.9": 0.7}}}
+    urgent = DecisionEngine(NoulBackend(yes), model="m", calibration=cal).predict({**REQUEST, "coverage": 0.85})["answers"]["urgent"]
+    assert urgent["set"] == expected
+    assert urgent["coverage"] == 0.9  # the fitted level, not the requested one
+    assert math.isclose(urgent["noul"], yes) and "probabilities" not in urgent
+
+
+@pytest.mark.parametrize("cal", [
+    None,
+    {"conformal": {"noul": {"0.8": 0.5}}},
+    {"conformal": {"choice": {"0.9": 0.9}, "default": {"0.9": 0.9}}},  # fitted without Noul decisions
+])
+def test_noul_without_usable_threshold_reports_null_coverage(cal):
+    urgent = DecisionEngine(StubBackend(), model="m", calibration=cal).predict({**REQUEST, "coverage": 0.9})["answers"]["urgent"]
+    assert urgent["coverage"] is None and "set" not in urgent
+
+
 def test_omitted_coverage_adds_no_fields():
     team = DecisionEngine(StubBackend(), model="m").predict(REQUEST)["answers"]["team"]
     assert "coverage" not in team and "set" not in team

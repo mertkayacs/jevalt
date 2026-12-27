@@ -1,5 +1,50 @@
 # Changelog
 
+## [0.4.0](https://github.com/mertkayacs/jevalt/compare/v0.3.0...v0.4.0) (2026-12-26)
+
+
+### Features
+
+* add --revision option to pin Hub downloads ([#48](https://github.com/mertkayacs/jevalt/issues/48)) ([454f499](https://github.com/mertkayacs/jevalt/commit/454f499b56f9a32990d3c71a9480cdd53c7a564f))
+* **cli:** add --compact to single-request ask ([#50](https://github.com/mertkayacs/jevalt/issues/50)) ([b2c57c8](https://github.com/mertkayacs/jevalt/commit/b2c57c858321c939e8489017fe9245248990a052))
+* **cli:** expose GGUF batch size and GPU layers ([#51](https://github.com/mertkayacs/jevalt/issues/51)) ([9c53993](https://github.com/mertkayacs/jevalt/commit/9c53993847704278557bd5c284236bbdc35d3fae))
+* **cli:** let --model-name set the reported model name ([#87](https://github.com/mertkayacs/jevalt/issues/87)) ([bf703aa](https://github.com/mertkayacs/jevalt/commit/bf703aa7382a6f49c43f6fc9816d238b5315f198))
+
+
+### Bug Fixes
+
+* 71: Keep the README citation version in sync with package metadata ([#72](https://github.com/mertkayacs/jevalt/issues/72)) ([371a33b](https://github.com/mertkayacs/jevalt/commit/371a33b0458275d972c80fc5046ff573137b67a9))
+* **cli:** refuse serve ports outside 1 to 65535 before the model loads ([#46](https://github.com/mertkayacs/jevalt/issues/46)) ([a5a2043](https://github.com/mertkayacs/jevalt/commit/a5a204386d6069c34e03f0a0a5ab740b2ecae1d5))
+* **cli:** report Hub model and calibration failures with their causes ([#67](https://github.com/mertkayacs/jevalt/issues/67)) ([72cc9e4](https://github.com/mertkayacs/jevalt/commit/72cc9e4fee238c42395c65fc37abc8cd79b732bb))
+* **cli:** report rejected single requests without a traceback ([#63](https://github.com/mertkayacs/jevalt/issues/63)) ([d24b93f](https://github.com/mertkayacs/jevalt/commit/d24b93f84951ee6048852d5bc677f40504c0ab56))
+* **cli:** use the full model repository for the hf backend ([#47](https://github.com/mertkayacs/jevalt/issues/47)) ([d990799](https://github.com/mertkayacs/jevalt/commit/d990799672b97dd899b8e1ffcf77abfe6102f622))
+* **engine:** accept reasoning traces that contain the decision marker ([#78](https://github.com/mertkayacs/jevalt/issues/78)) ([6e42e0b](https://github.com/mertkayacs/jevalt/commit/6e42e0bf05e72717669197b48a296a82237b717e))
+* **engine:** detect uppercase Turkish text ([#85](https://github.com/mertkayacs/jevalt/issues/85)) ([1a74f44](https://github.com/mertkayacs/jevalt/commit/1a74f44d6fb586ce5e49d7a2924ee48526f26425)), closes [#83](https://github.com/mertkayacs/jevalt/issues/83)
+* **engine:** keep unknown as a regular option without abstention ([#80](https://github.com/mertkayacs/jevalt/issues/80)) ([e47de81](https://github.com/mertkayacs/jevalt/commit/e47de811e8fa55afec184284449d4d0ea6d2b421))
+* **engine:** return a conformal set when coverage is zero ([#56](https://github.com/mertkayacs/jevalt/issues/56)) ([9962f6e](https://github.com/mertkayacs/jevalt/commit/9962f6ed8cb6f694fd41f54eb42b416b7a79e529))
+* **engine:** return conformal sets for Noul answers ([#92](https://github.com/mertkayacs/jevalt/issues/92)) ([7a4567f](https://github.com/mertkayacs/jevalt/commit/7a4567f878a84be16f9604d7f110e39b7aecd2a7))
+* **gguf:** stop when llama.cpp cannot create a context ([#86](https://github.com/mertkayacs/jevalt/issues/86)) ([156a8a6](https://github.com/mertkayacs/jevalt/commit/156a8a63a83cab3845a399616a4e265458d3169c))
+* **llamacpp:** keep reasoning inside the context window ([#93](https://github.com/mertkayacs/jevalt/issues/93)) ([463e518](https://github.com/mertkayacs/jevalt/commit/463e518ee61ea74f37473e1a33ecead9c3518002))
+* **llamacpp:** retry token pieces longer than 64 bytes ([#77](https://github.com/mertkayacs/jevalt/issues/77)) ([4d15269](https://github.com/mertkayacs/jevalt/commit/4d15269de3891de76f7af3bae2b4fcfeba1a255a))
+* point model and dataset references at the eschatia labs repositories ([#81](https://github.com/mertkayacs/jevalt/issues/81)) ([5cc4187](https://github.com/mertkayacs/jevalt/commit/5cc418758b0645255834e54039f9e62c3bd74bf8))
+* **server:** keep the server responsive during inference ([#59](https://github.com/mertkayacs/jevalt/issues/59)) ([5923597](https://github.com/mertkayacs/jevalt/commit/5923597319bafc9d28107066f64aad4dfdf330c7))
+* **server:** report the package version in OpenAPI metadata ([#66](https://github.com/mertkayacs/jevalt/issues/66)) ([63df092](https://github.com/mertkayacs/jevalt/commit/63df092887bd212221bda93107e585a8f67ab574))
+
+
+### Performance Improvements
+
+* **engine:** skip the discarded scoring pass in reasoning-on mode ([#57](https://github.com/mertkayacs/jevalt/issues/57)) ([0b93b73](https://github.com/mertkayacs/jevalt/commit/0b93b7334e0e8c135219415cde48af0557b3b17b))
+
+
+### Documentation
+
+* **api:** document timing_ms, reasoning_mode and reasoned_fields ([#45](https://github.com/mertkayacs/jevalt/issues/45)) ([bfab1eb](https://github.com/mertkayacs/jevalt/commit/bfab1eb5d92e84149c7712c91d4239d57d2c96a2))
+* **api:** explain named Score levels and their positions ([#82](https://github.com/mertkayacs/jevalt/issues/82)) ([410695e](https://github.com/mertkayacs/jevalt/commit/410695e535ed6eee4bdfb81f5e2a012775552014))
+* **contributing:** welcome big pull requests ([0b6efce](https://github.com/mertkayacs/jevalt/commit/0b6efceff9dc707981370b0aa2de07c09ffd26e5))
+* document abstention's 61-choice limit ([#58](https://github.com/mertkayacs/jevalt/issues/58)) ([5c227ca](https://github.com/mertkayacs/jevalt/commit/5c227cab4494ddff465fd036d1c101a1d75fc65c))
+* **site:** add structured data, social cards and page dates ([f1ec2c0](https://github.com/mertkayacs/jevalt/commit/f1ec2c06f6e52a62164961e7f8456d1a76d49eeb))
+* use the current role title ([733a318](https://github.com/mertkayacs/jevalt/commit/733a318e2f06395221e2dd437e4bf29fa9c3c180))
+
 ## [0.3.0](https://github.com/mertkayacs/jevalt/compare/v0.2.0...v0.3.0) (2026-12-17)
 
 

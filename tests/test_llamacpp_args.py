@@ -172,3 +172,63 @@ def test_piece_retries_with_the_size_llama_cpp_asks_for(fake_llama, monkeypatch,
     monkeypatch.setattr(sys.modules["llama_cpp"], "llama_token_to_piece", token_to_piece)
     assert LlamaCppBackend("/fake.gguf").piece(7) == text
     assert calls == sizes
+
+
+def reasoning_backend(monkeypatch, *, prefix_tokens, n_ctx, n_batch=4, answers=()):
+    """A backend whose prefix has `prefix_tokens` tokens; returns it with the list of decoded positions.
+
+    The model picks the tokens in `answers` one by one, then token 5 forever. Token 1 is a stop token.
+    """
+    from jevalt.backends.llamacpp import LlamaCppBackend
+
+    mod = sys.modules["llama_cpp"]
+    decoded = []
+    picks = iter(answers)
+
+    def batch_init(n_tokens, embd, seq):
+        return types.SimpleNamespace(
+            n_tokens=0, token=[0] * n_tokens, pos=[0] * n_tokens, n_seq_id=[0] * n_tokens,
+            seq_id=[[0] for _ in range(n_tokens)], logits=[False] * n_tokens,
+        )
+
+    def decode(ctx, batch):
+        positions = batch.pos[: batch.n_tokens]
+        decoded.extend(positions)
+        return 0 if max(positions) < n_ctx else 1
+
+    def get_logits(ctx, i):
+        logits = (ctypes.c_float * 128)()
+        logits[next(picks, 5)] = 1.0
+        return logits
+
+    monkeypatch.setattr(mod, "llama_batch_init", batch_init)
+    monkeypatch.setattr(mod, "llama_decode", decode)
+    monkeypatch.setattr(mod, "llama_get_logits_ith", get_logits)
+    backend = LlamaCppBackend("/fake.gguf", n_ctx=n_ctx, n_batch=n_batch)
+    backend.stop = {1}
+    monkeypatch.setattr(backend, "tokenize", lambda text: [9] * prefix_tokens)
+    monkeypatch.setattr(backend, "piece", lambda token: b"x")
+    return backend, decoded
+
+
+def test_reasoning_prefix_above_n_ctx_is_refused_before_decoding(fake_llama, monkeypatch):
+    backend, decoded = reasoning_backend(monkeypatch, prefix_tokens=11, n_ctx=10)
+    with pytest.raises(ValueError, match="11 tokens, above n_ctx=10"):
+        backend.continue_reasoning("prefix", 4)
+    assert decoded == []
+
+
+@pytest.mark.parametrize(
+    ("prefix_tokens", "max_tokens", "generated"),
+    [(10, 4, 0), (9, 4, 1), (7, 4, 3), (6, 4, 4), (3, 4, 4), (3, 0, 0)],
+)
+def test_reasoning_stays_inside_the_context(fake_llama, monkeypatch, prefix_tokens, max_tokens, generated):
+    backend, decoded = reasoning_backend(monkeypatch, prefix_tokens=prefix_tokens, n_ctx=10)
+    assert backend.continue_reasoning("prefix", max_tokens) == "x" * generated
+    assert decoded == list(range(prefix_tokens + generated))
+
+
+def test_reasoning_still_ends_at_a_stop_token(fake_llama, monkeypatch):
+    backend, decoded = reasoning_backend(monkeypatch, prefix_tokens=3, n_ctx=10, answers=[5, 5, 1])
+    assert backend.continue_reasoning("prefix", 6) == "xx"
+    assert decoded == list(range(5))

@@ -170,7 +170,7 @@ jevalt serve --model eschatialabs/Karar-4B-GGUF --file Karar-4B-Q4_K_M.gguf
 jevalt serve --model eschatialabs/Wahler-4B-GGUF --file Wahler-4B-Q4_K_M.gguf
 ```
 
-To answer one request without a server, run `jevalt ask request.json`. For many requests, `jevalt ask --jsonl requests.jsonl` (or `--jsonl -` for stdin) loads the model once, reads one JSON request per line and prints one compact JSON response per line, in order:
+To answer one request without a server, run `jevalt ask request.json`, and add `--output response.json` to save the response to a file. For many requests, `jevalt ask --jsonl requests.jsonl` (or `--jsonl -` for stdin) loads the model once, reads one JSON request per line and prints one compact JSON response per line, in order:
 
 ```sh
 jevalt ask --jsonl requests.jsonl > answers.jsonl

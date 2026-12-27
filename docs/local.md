@@ -71,6 +71,8 @@ For a shell pipeline, `--compact` writes the same response as one JSON line inst
 jevalt ask --compact request.json | jq -r '.answers'
 ```
 
+Pass `--output PATH` to write a single response as UTF-8 to `PATH` instead of stdout. The parent folder and request are checked before the model loads, and the file is opened only after the model answers, so a failed run leaves an existing file untouched. `--output` cannot be combined with `--jsonl`.
+
 The request can be a path, the JSON itself, or `-` to read it from stdin. It is read and checked before the model loads, so a mistyped path or invalid JSON stops with one line and exit code 2 instead of after the download.
 
 ## Memory and speed

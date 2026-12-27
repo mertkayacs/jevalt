@@ -283,6 +283,11 @@ def main(argv=None):
                 help="print the single response as one compact JSON line",
             )
             s.add_argument(
+                "--output",
+                metavar="PATH",
+                help="write the single response as UTF-8 JSON to PATH instead of stdout",
+            )
+            s.add_argument(
                 "--jsonl",
                 metavar="FILE",
                 help="answer many requests with one model load: one JSON request per line of FILE (- for stdin), "
@@ -293,6 +298,14 @@ def main(argv=None):
     if args.cmd == "ask":
         if (args.request is None) == (args.jsonl is None):
             parser.error("ask takes one request, or --jsonl FILE for many, not both and not neither")
+        if args.output is not None:
+            if args.jsonl is not None:
+                parser.error("--output takes the response to one request, so it cannot be used with --jsonl")
+            folder = os.path.dirname(args.output) or "."
+            if not os.path.isdir(folder) or os.path.isdir(args.output or "."):
+                why = "it is a folder" if os.path.isdir(folder) else f"the folder {folder} does not exist"
+                print(f"jevalt: cannot write {args.output or '.'}: {why}", file=sys.stderr)
+                raise SystemExit(2)
         # Read the request, or open the batch, first: loading the model can mean a 2.7 GB download.
         if args.jsonl is None:
             request = read_request(args.request)
@@ -318,10 +331,17 @@ def main(argv=None):
         except ValueError as exc:  # what the server answers with a 422
             print(f"jevalt: invalid request: {exc}", file=sys.stderr)
             raise SystemExit(2) from None
-        if args.compact:
-            print(json.dumps(response, ensure_ascii=False, separators=(",", ":")))
-        else:
-            print(json.dumps(response, ensure_ascii=False, indent=2))
+        layout = {"separators": (",", ":")} if args.compact else {"indent": 2}
+        text = json.dumps(response, ensure_ascii=False, **layout)
+        if args.output is None:
+            print(text)
+            return
+        try:
+            with open(args.output, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(text + "\n")
+        except OSError as exc:
+            print(f"jevalt: cannot write {args.output}: {_one_line(exc)}", file=sys.stderr)
+            raise SystemExit(2) from None
 
 
 if __name__ == "__main__":

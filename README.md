@@ -149,10 +149,10 @@ With Python 3.11 or newer, install the package with the server and llama.cpp ext
 
 ```sh
 pip install "jevalt[serve,gguf] @ git+https://github.com/mertkayacs/jevalt"
-jevalt serve
+jevalt serve --ctx 4096
 ```
 
-The first run downloads Deem-4B's Q4_K_M build (2.71 GB) from Hugging Face and listens on `http://127.0.0.1:8000`. In another terminal, send a support ticket:
+The first run downloads Deem-4B's Q4_K_M build (2.71 GB) from Hugging Face and listens on `http://127.0.0.1:8000`. The published memory figures were measured with `--ctx 4096`. Without the flag, the CLI keeps its default of 8192 tokens. In another terminal, send a support ticket:
 
 ```sh
 curl -s http://127.0.0.1:8000/v1/systemone -H 'Content-Type: application/json' -d '{
@@ -166,8 +166,8 @@ curl -s http://127.0.0.1:8000/v1/systemone -H 'Content-Type: application/json' -
 The answer comes back under `answers.team` with the chosen option, a probability for each option and a confidence value. For Turkish or German, serve the matching model:
 
 ```sh
-jevalt serve --model eschatialabs/Karar-4B-GGUF --file Karar-4B-Q4_K_M.gguf
-jevalt serve --model eschatialabs/Wahler-4B-GGUF --file Wahler-4B-Q4_K_M.gguf
+jevalt serve --model eschatialabs/Karar-4B-GGUF --file Karar-4B-Q4_K_M.gguf --ctx 4096
+jevalt serve --model eschatialabs/Wahler-4B-GGUF --file Wahler-4B-Q4_K_M.gguf --ctx 4096
 ```
 
 To answer one request without a server, run `jevalt ask request.json`, and add `--output response.json` to save the response to a file. For many requests, `jevalt ask --jsonl requests.jsonl` (or `--jsonl -` for stdin) loads the model once, reads one JSON request per line and prints one compact JSON response per line, in order:

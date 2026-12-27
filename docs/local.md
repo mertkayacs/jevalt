@@ -12,10 +12,10 @@ pip install "jevalt[serve,gguf] @ git+https://github.com/mertkayacs/jevalt"
 ```
 
 ```bash
-jevalt serve --model eschatialabs/Deem-4B-GGUF --file Deem-4B-Q4_K_M.gguf
+jevalt serve --model eschatialabs/Deem-4B-GGUF --file Deem-4B-Q4_K_M.gguf --ctx 4096
 ```
 
-`jevalt serve` downloads the file once, loads it with llama.cpp and listens on `http://127.0.0.1:8000`. Use `--model eschatialabs/Karar-4B-GGUF --file Karar-4B-Q4_K_M.gguf` for Turkish or `--model eschatialabs/Wahler-4B-GGUF --file Wahler-4B-Q4_K_M.gguf` for German.
+`jevalt serve` downloads the file once, loads it with llama.cpp and listens on `http://127.0.0.1:8000`. The published memory figures were measured with `--ctx 4096`. Without the flag, the CLI keeps its default of 8192 tokens. Use `--model eschatialabs/Karar-4B-GGUF --file Karar-4B-Q4_K_M.gguf --ctx 4096` for Turkish or `--model eschatialabs/Wahler-4B-GGUF --file Wahler-4B-Q4_K_M.gguf --ctx 4096` for German.
 
 Pass `--revision` with a branch, tag or commit to pin the model and its `calibration.json`:
 

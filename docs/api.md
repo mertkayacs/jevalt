@@ -7,6 +7,44 @@ lastmod: 2026-12-25
 
 JevAlt speaks TypeSafe's `POST /v1/systemone`. A request that works with Jev works here without changes. A few optional fields add what Jev does not have.
 
+## Routes
+
+| Method | Path | Authentication | Purpose |
+|---|---|---|---|
+| `GET` | `/health` | Open | Reports server status, loaded model and backend. |
+| `GET` | `/v1/models` | Bearer `JEVALT_API_KEY` when set | Lists the loaded model. |
+| `POST` | `/v1/systemone` | Bearer `JEVALT_API_KEY` when set | Answers Choice, Score and Noul questions. |
+
+`/health` is open even when `JEVALT_API_KEY` is set. With the key set, `/v1/models` and `/v1/systemone` need the header `Authorization: Bearer <key>`. Without it, or with a wrong key, they return `401` (`missing or invalid API key`).
+
+### GET /health
+
+Returns `200` with the server status, the loaded model name and the backend name (`"llama.cpp"` or `"transformers"`).
+
+```json
+{
+  "status": "ok",
+  "model": "Deem-4B",
+  "backend": "llama.cpp"
+}
+```
+
+### GET /v1/models
+
+Returns `200` with a `models` list containing the loaded model. `jevalt serve` leaves `release_date` empty (`""`); callers of `create_app` can pass a value.
+
+```json
+{
+  "models": [
+    {
+      "name": "Deem-4B",
+      "description": "JevAlt decision model (local)",
+      "release_date": ""
+    }
+  ]
+}
+```
+
 ## Request
 
 ```json

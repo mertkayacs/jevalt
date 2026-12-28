@@ -64,7 +64,7 @@ def local_gguf(tmp_path):
 
 
 def engine(*argv):
-    parser_args = ["ask", *argv, "{}"]
+    parser_args = ["ask", *argv, '{"state": ""}']
     captured = {}
 
     def fake_predict(self, request):
@@ -289,7 +289,7 @@ def test_malformed_hub_calibration_warns_with_the_cause(hub, monkeypatch, capsys
     assert "eschatialabs/Deem-4B-GGUF" in err and "Expecting property name" in err and "uncalibrated" in err
 
 
-@pytest.mark.parametrize("command", [["serve"], ["ask", "{}"]])
+@pytest.mark.parametrize("command", [["serve"], ["ask", '{"state": ""}']])
 def test_model_download_failure_exits_with_one_line(hub, monkeypatch, capsys, command):
     def download(repo, filename, revision=None):
         raise OSError("401 Client Error.\n\nRepository Not Found for url: https://huggingface.co/x")

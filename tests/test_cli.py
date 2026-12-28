@@ -85,6 +85,21 @@ def test_a_request_that_is_not_an_object_stops_before_the_model_loads(engine, ca
     assert engine.loads == 0
 
 
+def test_a_request_without_state_stops_before_the_model_loads(engine, capsys):
+    err = fails(["ask", '{"questions": {"q": {"type": "noul", "instructions": "?"}}}'], capsys)
+
+    assert "needs `state`" in err
+    assert engine.loads == 0
+
+
+def test_an_empty_state_still_runs(engine, capsys):
+    request = {**REQUEST, "state": ""}
+
+    cli.main(["ask", json.dumps(request)])
+
+    assert engine.requests == [request] and engine.loads == 1
+
+
 def test_a_directory_is_reported_in_one_line(engine, capsys, tmp_path):
     err = fails(["ask", str(tmp_path)], capsys)
 

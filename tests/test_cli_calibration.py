@@ -245,6 +245,81 @@ def test_unreadable_calibration_file_stops_with_a_plain_message(hub, local_gguf,
     assert "calibration file" in str(stop.value) and str(calibration) in str(stop.value)
 
 
+@pytest.mark.parametrize("command", [["serve"], ["ask", "{}"]])
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"temperatures": 5},
+        {"temperatures": None},
+        {"temperatures": {"default": "1.0"}},
+        {"temperatures": {"choice:en": True}},
+        {"temperatures": {"default": float("nan")}},
+        {"temperatures": {"default": 10**400}},
+        {"auto_threshold": 0.9},
+        {"auto_threshold": {"choice": False}},
+        {"conformal": 0.9},
+        {"conformal": {"choice": 0.9}},
+        {"conformal": {"choice": {"0.9": "0.5"}}},
+        {"conformal": {"choice": {"0.9": True}}},
+        {"conformal": {"choice": {"bad": 0.5}}},
+        {"conformal": {"choice": {"0.90": 0.5}}},
+    ],
+)
+def test_invalid_calibration_shape_stops_before_the_model_loads(
+    hub, monkeypatch, tmp_path, capsys, command, payload
+):
+    calibration = tmp_path / "bad.json"
+    calibration.write_text(json.dumps(payload))
+
+    def fail(*args, **kwargs):
+        pytest.fail("the model was loaded")
+
+    monkeypatch.setattr(sys.modules["jevalt.backends.llamacpp"], "LlamaCppBackend", fail)
+    monkeypatch.setattr(sys.modules["jevalt.backends.hf"], "HFBackend", fail)
+    fake_uvicorn = types.ModuleType("uvicorn")
+    fake_uvicorn.run = lambda *args, **kwargs: pytest.fail("uvicorn ran")
+    monkeypatch.setitem(sys.modules, "uvicorn", fake_uvicorn)
+
+    with pytest.raises(SystemExit) as stop:
+        cli.main([command[0], "--calibration", str(calibration), *command[1:]])
+
+    assert stop.value.code == 2
+    assert hub == []
+    out, err = capsys.readouterr()
+    assert out == ""
+    lines = err.splitlines()
+    assert len(lines) == 1 and lines[0].startswith("jevalt: ")
+    assert str(calibration) in lines[0] and "Traceback" not in err
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"temperatures": 5},
+        {"auto_threshold": 0.9},
+        {"conformal": {"choice": {"0.9": "0.5"}}},
+        {"temperatures": {"default": True}},
+        [1, 2],
+    ],
+)
+def test_hub_calibration_with_wrong_shape_warns_and_runs_uncalibrated(hub, monkeypatch, capsys, payload):
+    real = sys.modules["huggingface_hub"].hf_hub_download
+
+    def download(repo, filename, revision=None):
+        path = real(repo, filename, revision=revision)
+        if filename == "calibration.json":
+            with open(path, "w") as fh:
+                json.dump(payload, fh)
+        return path
+
+    monkeypatch.setattr(sys.modules["huggingface_hub"], "hf_hub_download", download)
+    loaded = engine("--model", "eschatialabs/Deem-4B-GGUF", "--file", "deem.gguf")
+
+    assert loaded.calibration == {}
+    err = capsys.readouterr().err
+    assert "eschatialabs/Deem-4B-GGUF" in err and "calibration.json" in err and "uncalibrated" in err
+
+
 def test_revision_pins_gguf_and_calibration_downloads(hub):
     loaded = engine("--revision", "abc123")
 

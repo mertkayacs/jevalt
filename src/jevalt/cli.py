@@ -61,6 +61,18 @@ def model_name(value: str) -> str:
 def load_engine(args):
     from .engine import DecisionEngine
 
+    calibration = {}
+    if args.calibration:
+        try:
+            with open(args.calibration) as fh:
+                calibration = json.load(fh)
+        except (OSError, ValueError) as exc:
+            raise SystemExit(f"jevalt: cannot read calibration file {args.calibration}: {exc}") from None
+        if not isinstance(calibration, dict):
+            raise SystemExit(f"jevalt: calibration file {args.calibration} must hold a JSON object")
+        if problem := _calibration_problem(calibration):
+            print(f"jevalt: calibration file {args.calibration}: {problem}", file=sys.stderr)
+            raise SystemExit(2)
     # --model has no argparse default, so "not given" can be told from "given".
     repo = args.model or (DEFAULT_HF_REPO if args.backend == "hf" else DEFAULT_REPO)
     revision = getattr(args, "revision", None)
@@ -91,34 +103,30 @@ def load_engine(args):
         from .backends.hf import HFBackend
 
         backend = HFBackend(repo, device=args.device, revision=revision)
-    calibration = {}
-    if args.calibration:
-        try:
-            with open(args.calibration) as fh:
-                calibration = json.load(fh)
-        except (OSError, ValueError) as exc:
-            raise SystemExit(f"jevalt: cannot read calibration file {args.calibration}: {exc}") from None
-        if not isinstance(calibration, dict):
-            raise SystemExit(f"jevalt: calibration file {args.calibration} must hold a JSON object")
-    elif local_file and args.model is None:
-        # A local file says nothing about which repo it came from, so the default
-        # repo's temperatures would be another model's.
-        print(
-            f"local file {args.file} with no --calibration or --model; probabilities are uncalibrated. "
-            "Pass --calibration PATH, or --model REPO to use that repo's calibration.json.",
-            file=sys.stderr,
-        )
-    else:
-        try:
-            from huggingface_hub import hf_hub_download
-
-            with open(hf_hub_download(repo, "calibration.json", revision=revision)) as fh:
-                calibration = json.load(fh)
-        except Exception as exc:  # noqa: BLE001, a checkpoint without calibration still works (T=1)
+    if not args.calibration:
+        if local_file and args.model is None:
+            # A local file says nothing about which repo it came from, so the default
+            # repo's temperatures would be another model's.
             print(
-                f"cannot use calibration.json from {repo}: {_one_line(exc)}; probabilities are uncalibrated",
+                f"local file {args.file} with no --calibration or --model; probabilities are uncalibrated. "
+                "Pass --calibration PATH, or --model REPO to use that repo's calibration.json.",
                 file=sys.stderr,
             )
+        else:
+            try:
+                from huggingface_hub import hf_hub_download
+
+                with open(hf_hub_download(repo, "calibration.json", revision=revision)) as fh:
+                    calibration = json.load(fh)
+                problem = _calibration_problem(calibration)
+            except Exception as exc:  # noqa: BLE001, a checkpoint without calibration still works (T=1)
+                problem = _one_line(exc)
+            if problem:
+                calibration = {}
+                print(
+                    f"cannot use calibration.json from {repo}: {problem}; probabilities are uncalibrated",
+                    file=sys.stderr,
+                )
     # getattr: a Namespace built by a caller without the flag keeps the derived name.
     if reported := getattr(args, "model_name", None):
         name = reported
@@ -129,6 +137,38 @@ def load_engine(args):
     # getattr: a Namespace built by a caller without the flag keeps the engine's default.
     max_reasoning_tokens = getattr(args, "max_reasoning_tokens", DEFAULT_MAX_REASONING_TOKENS)
     return DecisionEngine(backend, model=name, calibration=calibration, max_reasoning_tokens=max_reasoning_tokens)
+
+
+def _is_number(value) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and abs(value) <= sys.float_info.max
+
+
+def _is_level(key: str) -> bool:
+    """Whether the engine finds the key again after reading it as a number: "0.9" yes, "0.90" no."""
+    try:
+        return str(float(key)) == key
+    except ValueError:
+        return False
+
+
+def _calibration_problem(calibration) -> str | None:
+    """What is wrong with the fields the engine reads from a calibration file, or None."""
+    if not isinstance(calibration, dict):
+        return "must hold a JSON object"
+    tables = {name: calibration[name] for name in ("temperatures", "auto_threshold") if name in calibration}
+    conformal = calibration.get("conformal", {})
+    if not isinstance(conformal, dict):
+        return "conformal must be an object"
+    tables.update({f"conformal.{group}": table for group, table in conformal.items()})
+    for name, table in tables.items():
+        if not isinstance(table, dict):
+            return f"{name} must be an object"
+        for key, value in table.items():
+            if name.startswith("conformal.") and not _is_level(key):
+                return f"{name}: {key!r} must be a coverage level such as '0.9'"
+            if not _is_number(value):
+                return f"{name}.{key} must be a number"
+    return None
 
 
 def _one_line(exc: Exception) -> str:

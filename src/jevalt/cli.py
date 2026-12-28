@@ -239,7 +239,7 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="cmd", required=True)
     for name in ("serve", "ask"):
         s = sub.add_parser(name)
-        s.add_argument("--backend", choices=["gguf", "hf"], default="gguf")
+        s.add_argument("--backend", choices=["gguf", "hf"], default="gguf", help="inference backend (default %(default)s)")
         s.add_argument(
             "--model",
             default=None,
@@ -252,8 +252,8 @@ def main(argv=None):
         s.add_argument("--file", default=DEFAULT_FILE, help="GGUF file name in the repo, or a local path")
         s.add_argument("--revision", default=None, metavar="REV", help="Hub branch, tag or commit to download from")
         s.add_argument("--calibration", default=None, metavar="PATH", help="local calibration.json to use instead of the repo's")
-        s.add_argument("--ctx", type=int, default=8192)
-        s.add_argument("--threads", type=int, default=None)
+        s.add_argument("--ctx", type=int, default=8192, help="context size in tokens, GGUF backend only (default %(default)s)")
+        s.add_argument("--threads", type=int, default=None, help="CPU threads, GGUF backend only (default: chosen by llama.cpp)")
         s.add_argument(
             "--batch-size", type=positive_int, default=DEFAULT_BATCH_SIZE, metavar="N",
             help="maximum tokens per GGUF batch (at least 1, default %(default)s)",
@@ -262,7 +262,7 @@ def main(argv=None):
             "--gpu-layers", type=nonnegative_int, default=DEFAULT_GPU_LAYERS, metavar="N",
             help="GGUF layers to offload to the GPU (default %(default)s for CPU only)",
         )
-        s.add_argument("--device", default=None)
+        s.add_argument("--device", default=None, help="device for the hf backend (default: cuda when a GPU is present, else cpu)")
         s.add_argument("--mmap", action="store_true", help="memory-map the GGUF file (lower disk I/O, higher peak RAM on Q4_K_M)")
         s.add_argument("--no-repack", action="store_true", help="disable weight repacking (saves RAM)")
         s.add_argument(
@@ -273,8 +273,8 @@ def main(argv=None):
             help=f"longest reasoning trace, in tokens (default {DEFAULT_MAX_REASONING_TOKENS})",
         )
         if name == "serve":
-            s.add_argument("--host", default="127.0.0.1")
-            s.add_argument("--port", type=tcp_port, default=8000)
+            s.add_argument("--host", default="127.0.0.1", help="host to bind the server to (default %(default)s)")
+            s.add_argument("--port", type=tcp_port, default=8000, help="port to bind the server to (default %(default)s)")
         else:
             s.add_argument("request", nargs="?", help="JSON request, a path to one, or - for stdin")
             s.add_argument(

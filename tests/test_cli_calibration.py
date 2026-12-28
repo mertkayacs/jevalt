@@ -214,6 +214,23 @@ def test_model_help_names_each_backend_default(command, capsys, monkeypatch):
     assert "eschatialabs/Deem-4B for hf" in help_text
 
 
+@pytest.mark.parametrize("command", ["ask", "serve"])
+def test_flag_help_names_defaults(command, capsys, monkeypatch):
+    monkeypatch.setenv("COLUMNS", "100")
+    with pytest.raises(SystemExit) as stop:
+        cli.main([command, "--help"])
+
+    assert stop.value.code == 0
+    help_text = " ".join(capsys.readouterr().out.split())
+    assert "inference backend (default gguf)" in help_text
+    assert "context size in tokens, GGUF backend only (default 8192)" in help_text
+    assert "CPU threads, GGUF backend only" in help_text
+    assert "cuda when a GPU is present, else cpu" in help_text
+    if command == "serve":
+        assert "host to bind the server to (default 127.0.0.1)" in help_text
+        assert "port to bind the server to (default 8000)" in help_text
+
+
 def test_hub_repo_without_calibration_still_loads(hub, capsys):
     loaded = engine("--model", "someone/Other-GGUF", "--file", "other.gguf")
 

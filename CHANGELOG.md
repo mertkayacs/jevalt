@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.5.0](https://github.com/mertkayacs/jevalt/compare/v0.4.0...v0.5.0) (2026-12-31)
+
+
+### Features
+
+* **cli:** add --output to ask ([#101](https://github.com/mertkayacs/jevalt/issues/101)) ([4353cc2](https://github.com/mertkayacs/jevalt/commit/4353cc211d944e6b40a319418590dac6715b3cd5))
+
+
+### Bug Fixes
+
+* **cli:** name the missing extra before loading a model ([#97](https://github.com/mertkayacs/jevalt/issues/97)) ([0bb8644](https://github.com/mertkayacs/jevalt/commit/0bb86440a88473149ca31ce83109bb0dc5ff7d5a))
+* **cli:** warn when the hf backend ignores gguf options ([#112](https://github.com/mertkayacs/jevalt/issues/112)) ([ec091d2](https://github.com/mertkayacs/jevalt/commit/ec091d25de12e93f74c39f935267fa9bc426ac07))
+
+
+### Documentation
+
+* describe the health and model list endpoints ([#106](https://github.com/mertkayacs/jevalt/issues/106)) ([ebe5f62](https://github.com/mertkayacs/jevalt/commit/ebe5f624051a226cb59aeb1faa20679547506989)), closes [#103](https://github.com/mertkayacs/jevalt/issues/103)
+* language detection reads state and questions ([#91](https://github.com/mertkayacs/jevalt/issues/91)) ([2fff758](https://github.com/mertkayacs/jevalt/commit/2fff758d6080a15697c0ba40723c0b6fcc829229))
+* use the measured 4k context in the quick start ([#107](https://github.com/mertkayacs/jevalt/issues/107)) ([285ea09](https://github.com/mertkayacs/jevalt/commit/285ea0972e6daf3c7f4c1c443ceff6057a17ab39)), closes [#104](https://github.com/mertkayacs/jevalt/issues/104)
+
 ## [0.4.0](https://github.com/mertkayacs/jevalt/compare/v0.3.0...v0.4.0) (2026-12-26)
 
 

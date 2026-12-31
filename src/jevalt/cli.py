@@ -252,15 +252,15 @@ def main(argv=None):
         s.add_argument("--file", default=DEFAULT_FILE, help="GGUF file name in the repo, or a local path")
         s.add_argument("--revision", default=None, metavar="REV", help="Hub branch, tag or commit to download from")
         s.add_argument("--calibration", default=None, metavar="PATH", help="local calibration.json to use instead of the repo's")
-        s.add_argument("--ctx", type=int, default=8192)
+        s.add_argument("--ctx", type=int)
         s.add_argument("--threads", type=int, default=None)
         s.add_argument(
-            "--batch-size", type=positive_int, default=DEFAULT_BATCH_SIZE, metavar="N",
-            help="maximum tokens per GGUF batch (at least 1, default %(default)s)",
+            "--batch-size", type=positive_int, metavar="N",
+            help=f"maximum tokens per GGUF batch (at least 1, default {DEFAULT_BATCH_SIZE})",
         )
         s.add_argument(
-            "--gpu-layers", type=nonnegative_int, default=DEFAULT_GPU_LAYERS, metavar="N",
-            help="GGUF layers to offload to the GPU (default %(default)s for CPU only)",
+            "--gpu-layers", type=nonnegative_int, metavar="N",
+            help=f"GGUF layers to offload to the GPU (default {DEFAULT_GPU_LAYERS} for CPU only)",
         )
         s.add_argument("--device", default=None)
         s.add_argument("--mmap", action="store_true", help="memory-map the GGUF file (lower disk I/O, higher peak RAM on Q4_K_M)")
@@ -311,6 +311,26 @@ def main(argv=None):
             request = read_request(args.request)
         else:
             lines = open_jsonl(args.jsonl)
+    # Apply numeric defaults after checking for explicit flags, including --gpu-layers 0.
+    if args.backend == "hf":
+        ignored = [
+            flag for flag, supplied in (
+                ("--ctx", args.ctx is not None),
+                ("--threads", args.threads is not None),
+                ("--mmap", args.mmap),
+                ("--no-repack", args.no_repack),
+                ("--batch-size", args.batch_size is not None),
+                ("--gpu-layers", args.gpu_layers is not None),
+            ) if supplied
+        ]
+        if ignored:
+            print(f"jevalt: --backend hf ignores {', '.join(ignored)}", file=sys.stderr)
+    if args.ctx is None:
+        args.ctx = 8192
+    if args.batch_size is None:
+        args.batch_size = DEFAULT_BATCH_SIZE
+    if args.gpu_layers is None:
+        args.gpu_layers = DEFAULT_GPU_LAYERS
     require_extras(args)
     engine = load_engine(args)
     if args.cmd == "serve":

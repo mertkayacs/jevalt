@@ -340,3 +340,28 @@ def test_downloaded_calibration_changes_ask_probabilities(
 def test_defaults_point_at_canonical_eschatia_repositories():
     assert cli.DEFAULT_REPO == "eschatialabs/Deem-4B-GGUF"
     assert cli.DEFAULT_HF_REPO == "eschatialabs/Deem-4B"
+
+
+@pytest.mark.parametrize(
+    "command, expected",
+    [
+        (["serve", "--backend", "hf", "--ctx", "4096", "--mmap"], "--ctx, --mmap"),
+        (["ask", "--backend=hf", "--ctx=8192", "--threads", "8", "--no-repack",
+          "--batch-size", "512", "--gpu-layers", "0", "{}"],
+         "--ctx, --threads, --no-repack, --batch-size, --gpu-layers"),
+        (["serve", "--backend", "hf", "--device", "cpu"], ""),
+        (["serve", "--ctx", "4096", "--mmap"], ""),
+    ],
+)
+def test_gguf_flags_warn_only_on_hf_before_loading(monkeypatch, capsys, command, expected):
+    class LoadStarted(Exception):
+        pass
+
+    def load(args):
+        stderr = capsys.readouterr().err
+        assert stderr == (f"jevalt: --backend hf ignores {expected}\n" if expected else "")
+        raise LoadStarted
+
+    monkeypatch.setattr(cli, "load_engine", load)
+    with pytest.raises(LoadStarted):
+        cli.main(command)

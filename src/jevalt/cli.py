@@ -163,7 +163,7 @@ def require_extras(args) -> None:
 def read_request(arg: str) -> dict:
     """The `ask` request as a dict: `-` is stdin, an existing path is read, anything else is the JSON itself.
 
-    Exits with one line and code 2 when the request cannot be read or is not a JSON object."""
+    Exits with one line and code 2 when the request cannot be read, is not a JSON object, or is missing `state`."""
 
     def stop(message: str):
         print(f"jevalt: {message}", file=sys.stderr)
@@ -188,6 +188,8 @@ def read_request(arg: str) -> dict:
         stop(f"invalid JSON in {source}: {exc}")
     if not isinstance(request, dict):
         stop(f"the request in {source} must be a JSON object, got {type(request).__name__}")
+    if "state" not in request or not isinstance(request.get("questions"), dict) or not request["questions"]:
+        stop(f"the request in {source} needs `state` and a non-empty `questions` object")
     return request
 
 

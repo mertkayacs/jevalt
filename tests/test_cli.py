@@ -153,3 +153,36 @@ def test_rejected_single_request_reports_one_line(engine, capsys, monkeypatch, e
     assert captured.err == "jevalt: invalid request: unknown reasoning_mode: 'fast'\n"
     assert "Traceback" not in captured.err
     assert captured.out == ""
+
+
+def test_missing_state_stops_before_the_model_loads(engine, capsys):
+    payload = {"questions": {"q": {"type": "noul", "instructions": "?"}}}
+
+    err = fails(["ask", json.dumps(payload)], capsys)
+
+    assert "`state`" in err
+    assert engine.loads == 0
+
+
+def test_empty_string_state_is_accepted(engine, capsys):
+    payload = {"state": "", "questions": {"q": {"type": "noul", "instructions": "?"}}}
+
+    cli.main(["ask", json.dumps(payload)])
+
+    assert engine.requests == [payload] and engine.loads == 1
+    assert json.loads(capsys.readouterr().out) == {"model": "fake", "answers": {}}
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"state": "x"},
+        {"state": "x", "questions": {}},
+        {"state": "x", "questions": []},
+    ],
+)
+def test_missing_or_empty_questions_stops_before_the_model_loads(engine, capsys, payload):
+    err = fails(["ask", json.dumps(payload)], capsys)
+
+    assert "`state`" in err and "non-empty `questions` object" in err
+    assert engine.loads == 0

@@ -188,7 +188,7 @@ def read_request(arg: str) -> dict:
         stop(f"invalid JSON in {source}: {exc}")
     if not isinstance(request, dict):
         stop(f"the request in {source} must be a JSON object, got {type(request).__name__}")
-    if "state" not in request:
+    if "state" not in request or not isinstance(request.get("questions"), dict) or not request["questions"]:
         stop(f"the request in {source} needs `state` and a non-empty `questions` object")
     return request
 

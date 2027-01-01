@@ -88,7 +88,8 @@ def test_output_writes_the_same_utf8_text_and_prints_nothing(stub, local_gguf, c
 
 @pytest.mark.parametrize("content, expected_loads", [
     ("{bad json", 0),
-    (json.dumps({"state": "x", "questions": {}}), 1),
+    (json.dumps({"state": "x", "questions": {}}), 0),
+    (json.dumps({**REQUEST, "reasoning": "maybe"}), 1),
 ])
 def test_invalid_request_leaves_existing_output_untouched(stub, local_gguf, calibration, capsys, tmp_path, content, expected_loads):
     request_path = tmp_path / "request.json"
